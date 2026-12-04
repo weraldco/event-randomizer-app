@@ -15,6 +15,12 @@ export const MAX_UPCOMING_EVENTS = 20;
 /** People (invitees) per event. */
 export const MAX_PARTICIPANTS_PER_EVENT = 100;
 
+/** The smallest group that can be drawn (and that a dropout may leave behind). */
+export const MIN_PEOPLE = 3;
+
+/** "Must not draw each other" rules per event. */
+export const MAX_EXCLUSIONS_PER_EVENT = 50;
+
 /** Invitation emails to participants one organizer can send per rolling day. */
 export const PARTICIPANT_EMAILS_PER_DAY = 100;
 export const PARTICIPANT_EMAIL_WINDOW_MS = 24 * HOUR;

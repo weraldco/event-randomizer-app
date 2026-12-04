@@ -207,16 +207,22 @@
       "invalidEmail": "Maglagay ng tamang email address, o iwanang blangko.",
       "duplicateEmail": "May kasali na sa event na ito na may ganyang email.",
       "peopleLimit": "Hanggang {max} tao lang ang puwede sa isang event.",
-      "afterDraw": "Hindi na puwedeng magdagdag o mag-alis ng tao pagkatapos ng bunutan.",
+      "afterDraw": "Pagkatapos ng bunutan, hindi na puwedeng magdagdag ng tao. Gamitin ang “Alisin sa palitan” para sa aalis.",
       "noEmail": "Walang email address ang taong ito. Kopyahin na lang ang link.",
       "notPublished": "I-publish muna ang event bago mag-email ng mga link.",
       "emailLimit": "Naabot mo na ang pinakamaraming imbitasyon sa email sa isang araw ({max}). Kopyahin na lang ang link, o subukan ulit bukas.",
       "emailFailed": "Hindi naipadala ang email. Subukan ulit, o kopyahin na lang ang link.",
       "notJoined": "Hindi pa sumasali ang taong ito.",
-      "generic": "May nangyaring mali. Pakisubukan ulit."
+      "generic": "May nangyaring mali. Pakisubukan ulit.",
+      "notDrawn": "Hindi pa nangyayari ang bunutan.",
+      "closed": "Lumipas na ang araw ng palitan, kaya hindi na puwedeng mag-alis ng tao.",
+      "tooFew": "Hindi bababa sa 3 tao ang dapat manatili sa palitan.",
+      "cannotRepair": "Kapag inalis ang taong ito, wala nang valid na bunutan ayon sa mga patakaran, kaya hindi siya puwedeng alisin."
     },
     "wishCount": "{count, plural, =0 {Wala pang laman ang wishlist} one {# item sa wishlist} other {# item sa wishlist}}",
-    "hintCount": "{count, plural, =0 {Wala pang pahiwatig} one {# pahiwatig} other {# pahiwatig}}"
+    "hintCount": "{count, plural, =0 {Wala pang pahiwatig} one {# pahiwatig} other {# pahiwatig}}",
+    "dropOut": "Alisin sa palitan",
+    "dropOutConfirm": "Alisin si {name} sa palitan? Hindi na gagana ang link niya, at ang dating magreregalo sa kanya ay mabibigyan ng bagong reregaluhan."
   },
   "Join": {
     "invalidTitle": "Hindi gumagana ang link na ito",
@@ -322,6 +328,37 @@
         "required": "Maglagay ng pahiwatig.",
         "tooLong": "Hanggang {max} character lang."
       }
+    }
+  },
+  "Draw": {
+    "title": "Bunutan",
+    "statusDrawn": "Tapos na ang bunutan: {people} tao ang may nabunot na. Ang bawat tao lang ang nakakakita kung sino ang nabunot niya, pati ang mga organizer ay hindi.",
+    "statusReady": "Handa na: {joined} tao ang sumali at posible ang valid na bunutan.",
+    "statusTooFew": "Kulang pa ang tao: {joined} ang sumali, at kailangan ng hindi bababa sa {min}.",
+    "statusImpossible": "Dahil sa mga patakaran sa ibaba, imposible ang bunutan para sa {joined} taong sumali. Mag-alis ng patakaran, o hintayin ang pagsali ng iba.",
+    "runsAt": "Awtomatikong tatakbo ang bunutan sa {date}.",
+    "overdue": "Lumipas na ang oras ng bunutan pero hindi ito natuloy. Ayusin ang problema sa itaas, o ilipat ang petsa ng pagsali at bunutan sa settings para subukan ulit.",
+    "rulesTitle": "Sinong hindi dapat magbunutan",
+    "rulesHint": "Halimbawa, mag-asawa o magkasama sa bahay. Dalawang direksyon ang patakaran. Hindi tatanggapin ang patakarang mag-iiwan ng walang valid na bunutan.",
+    "noRules": "Wala pang patakaran.",
+    "ruleCount": "{count} sa {max} patakaran",
+    "ruleLabel": "{a} at {b}",
+    "removeRule": "Alisin",
+    "removeRuleLabel": "Alisin ang patakaran para kina {a} at {b}",
+    "personA": "Unang tao",
+    "personB": "Pangalawang tao",
+    "choose": "Pumili…",
+    "addRule": "Magdagdag ng patakaran",
+    "adding": "Idinadagdag…",
+    "needTwo": "Magdagdag ng hindi bababa sa dalawang tao para makagawa ng patakaran.",
+    "errors": {
+      "samePerson": "Pumili ng dalawang magkaibang tao.",
+      "alreadyExists": "Mayroon nang ganyang patakaran.",
+      "ruleLimit": "Hanggang {max} patakaran lang ang puwede sa isang event.",
+      "afterDraw": "Hindi na mababago ang mga patakaran pagkatapos ng bunutan.",
+      "blocksDraw": "Kapag idinagdag ang patakarang iyan, wala nang valid na bunutan para sa mga tao sa event na ito, kaya hindi ito idinagdag.",
+      "notFound": "Hindi nahanap ang taong iyon. I-refresh ang page at subukan ulit.",
+      "generic": "May nangyaring mali. Subukan ulit."
     }
   }
 }
