@@ -57,7 +57,7 @@ async function setup(mode: "wishlist" | "surprise" = "wishlist") {
   const r = await createEvent(owner, form({ mode }), NOW);
   if (!r.ok) throw new Error("fixture");
   await publishEvent(owner, r.eventId, NOW);
-  const added = await addInvitee(owner, r.eventId, { displayName: "Ana", email: "" }, NOW);
+  const added = await addInvitee(owner, r.eventId, { displayName: "Ana", email: "" });
   if (!added.ok) throw new Error("fixture");
   const person = (await listInvitees((await getEventAccess(owner, r.eventId))!)).find((p) => p.id === added.id)!;
   const joined = await joinEvent(person.token, { nickname: "Ana", pin: "1234", pinConfirm: "1234" }, "en", DURING);

@@ -100,7 +100,7 @@ export async function listInvitees(access: EventAccess): Promise<Invitee[]> {
 }
 
 /** People can be added and removed until the draw; after it, dropouts are handled separately. */
-const canChangePeople = (event: EventRow, now: Date) => getEditStage(event, now) !== "after_draw";
+const canChangePeople = (event: EventRow) => getEditStage(event) !== "after_draw";
 
 export type AddInviteeResult =
   | { ok: true; id: string }
@@ -111,7 +111,6 @@ export async function addInvitee(
   org: OrganizerIdentity,
   eventId: string,
   input: { displayName: string; email: string },
-  now = new Date(),
 ): Promise<AddInviteeResult> {
   const displayName = cleanText(input.displayName);
   if (displayName.length === 0 || displayName.length > DISPLAY_NAME_MAX) return { ok: false, error: "invalidName" };
@@ -122,7 +121,7 @@ export async function addInvitee(
   return db.transaction(async (tx): Promise<AddInviteeResult> => {
     const access = await findAccess(tx, org.id, eventId, true);
     if (!access) return notFound;
-    if (!canChangePeople(access.event, now)) return { ok: false, error: "afterDraw" };
+    if (!canChangePeople(access.event)) return { ok: false, error: "afterDraw" };
 
     const active = and(eq(participants.eventId, eventId), isNull(participants.removedAt));
     const [{ people }] = await tx.select({ people: count() }).from(participants).where(active);
@@ -150,7 +149,7 @@ export async function addInvitee(
 }
 
 /** Locks the event (checking access) and the person; null if either isn't found. */
-async function lockInvitee(tx: Tx, org: OrganizerIdentity, eventId: string, participantId: string) {
+export async function lockInvitee(tx: Tx, org: OrganizerIdentity, eventId: string, participantId: string) {
   if (!UUID.test(participantId)) return null;
   const access = await findAccess(tx, org.id, eventId, true);
   if (!access) return null;
@@ -168,12 +167,11 @@ export async function removeInvitee(
   org: OrganizerIdentity,
   eventId: string,
   participantId: string,
-  now = new Date(),
 ): Promise<PeopleResult<"afterDraw">> {
   return db.transaction(async (tx): Promise<PeopleResult<"afterDraw">> => {
     const found = await lockInvitee(tx, org, eventId, participantId);
     if (!found) return notFound;
-    if (!canChangePeople(found.access.event, now)) return { ok: false, error: "afterDraw" };
+    if (!canChangePeople(found.access.event)) return { ok: false, error: "afterDraw" };
     await tx.delete(participants).where(eq(participants.id, participantId));
     return { ok: true };
   });
@@ -406,6 +404,13 @@ export async function joinEvent(
   const key = nicknameKey(nickname);
   try {
     return await db.transaction(async (tx): Promise<JoinResult> => {
+      // Lock the event first (the same order the draw and dropouts use), so a
+      // join can't commit after the draw has already read who joined.
+      const [owner] = await tx
+        .select({ eventId: participants.eventId })
+        .from(participants)
+        .where(eq(participants.inviteTokenHash, hashToken(token)));
+      if (owner) await tx.select({ id: events.id }).from(events).where(eq(events.id, owner.eventId)).for("update");
       const invite = await lockByToken(tx, token);
       if (!invite) return notFound;
       const { participant, event } = invite;

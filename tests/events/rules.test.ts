@@ -202,8 +202,13 @@ describe("event stages", () => {
     expect(lockedFields({ ...e, status: "draft" }, NOW).size).toBe(0);
     expect([...lockedFields(e, new Date(opens - HOUR))].sort()).toEqual(["currency", "mode"]);
     expect([...lockedFields(e, new Date(opens + HOUR))].sort()).toEqual(["currency", "joiningOpensAt", "mode"]);
-    expect(getEditStage(e, new Date(draw))).toBe("after_draw");
-    expect([...lockedFields(e, new Date(draw))].sort()).toEqual(
+    // Past the draw time but not drawn yet (e.g. too few people): still editable, so dates can move.
+    expect(getEditStage(e)).toBe("before_draw");
+    expect([...lockedFields(e, new Date(draw))].sort()).toEqual(["currency", "joiningOpensAt", "mode"]);
+    // Once drawn, only name, description, exchange day and reveal can change.
+    const drawn = { ...e, status: "drawn" as const, drawnAt: new Date(draw) };
+    expect(getEditStage(drawn)).toBe("after_draw");
+    expect([...lockedFields(drawn, new Date(draw))].sort()).toEqual(
       ["budget", "currency", "drawAt", "joiningClosesAt", "joiningOpensAt", "mode", "timezone"].sort(),
     );
   });

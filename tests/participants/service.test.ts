@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { closeDb, db } from "@/db";
-import { actionLimits, participantSessions, participants } from "@/db/schema";
+import { actionLimits, events, participantSessions, participants } from "@/db/schema";
 import { devOutbox } from "@/lib/email";
 import type { RawSettings } from "@/lib/events/rules";
 import { createEvent, getEventAccess, type OrganizerIdentity, publishEvent } from "@/lib/events/service";
@@ -63,7 +63,7 @@ async function people(eventId: string): Promise<Invitee[]> {
 }
 
 async function invite(eventId: string, displayName = "Ana", email = "") {
-  const r = await addInvitee(owner, eventId, { displayName, email }, NOW);
+  const r = await addInvitee(owner, eventId, { displayName, email });
   if (!r.ok) throw new Error(`fixture: ${JSON.stringify(r)}`);
   return (await people(eventId)).find((p) => p.id === r.id)!;
 }
@@ -119,17 +119,17 @@ describe("organizer: managing people", () => {
 
   it("validates names and emails and rejects a duplicate email", async () => {
     const id = await newEvent();
-    expect(await addInvitee(owner, id, { displayName: "  ", email: "" }, NOW)).toEqual({ ok: false, error: "invalidName" });
-    expect(await addInvitee(owner, id, { displayName: "x".repeat(81), email: "" }, NOW)).toEqual({
+    expect(await addInvitee(owner, id, { displayName: "  ", email: "" })).toEqual({ ok: false, error: "invalidName" });
+    expect(await addInvitee(owner, id, { displayName: "x".repeat(81), email: "" })).toEqual({
       ok: false,
       error: "invalidName",
     });
-    expect(await addInvitee(owner, id, { displayName: "Ana", email: "nope" }, NOW)).toEqual({
+    expect(await addInvitee(owner, id, { displayName: "Ana", email: "nope" })).toEqual({
       ok: false,
       error: "invalidEmail",
     });
     await invite(id, "Ana", "ana@example.com");
-    expect(await addInvitee(owner, id, { displayName: "Ana 2", email: "ANA@example.com" }, NOW)).toEqual({
+    expect(await addInvitee(owner, id, { displayName: "Ana 2", email: "ANA@example.com" })).toEqual({
       ok: false,
       error: "duplicateEmail",
     });
@@ -138,15 +138,15 @@ describe("organizer: managing people", () => {
   it("hides everything from non-organizers", async () => {
     const id = await newEvent();
     const ana = await invite(id);
-    expect(await addInvitee(stranger, id, { displayName: "X", email: "" }, NOW)).toEqual({ ok: false, error: "notFound" });
-    expect(await removeInvitee(stranger, id, ana.id, NOW)).toEqual({ ok: false, error: "notFound" });
+    expect(await addInvitee(stranger, id, { displayName: "X", email: "" })).toEqual({ ok: false, error: "notFound" });
+    expect(await removeInvitee(stranger, id, ana.id)).toEqual({ ok: false, error: "notFound" });
     expect(await newInviteLink(stranger, id, ana.id)).toEqual({ ok: false, error: "notFound" });
     expect(await resetPin(stranger, id, ana.id)).toEqual({ ok: false, error: "notFound" });
     expect(await emailInvite(stranger, id, ana.id, "en")).toEqual({ ok: false, error: "notFound" });
     // A person id from another event is "not found" too.
     const other = await newEvent();
-    expect(await removeInvitee(owner, other, ana.id, NOW)).toEqual({ ok: false, error: "notFound" });
-    expect(await removeInvitee(owner, id, "not-a-uuid", NOW)).toEqual({ ok: false, error: "notFound" });
+    expect(await removeInvitee(owner, other, ana.id)).toEqual({ ok: false, error: "notFound" });
+    expect(await removeInvitee(owner, id, "not-a-uuid")).toEqual({ ok: false, error: "notFound" });
   });
 
   it(`allows at most ${MAX_PARTICIPANTS_PER_EVENT} people per event`, async () => {
@@ -158,7 +158,7 @@ describe("organizer: managing people", () => {
         inviteTokenHash: `h${i}`,
       })),
     );
-    expect(await addInvitee(owner, id, { displayName: "One more", email: "" }, NOW)).toEqual({
+    expect(await addInvitee(owner, id, { displayName: "One more", email: "" })).toEqual({
       ok: false,
       error: "peopleLimit",
     });
@@ -168,13 +168,23 @@ describe("organizer: managing people", () => {
     const id = await newEvent();
     const ana = await invite(id);
     const ben = await invite(id, "Ben");
-    expect(await removeInvitee(owner, id, ana.id, NOW)).toEqual({ ok: true });
+    expect(await removeInvitee(owner, id, ana.id)).toEqual({ ok: true });
     expect(await resolveInvite(ana.token)).toBeNull();
-    expect(await removeInvitee(owner, id, ben.id, AFTER_DRAW)).toEqual({ ok: false, error: "afterDraw" });
-    expect(await addInvitee(owner, id, { displayName: "Late", email: "" }, AFTER_DRAW)).toEqual({
+
+    // Once the draw is recorded the list is frozen (dropouts have their own path).
+    await db.update(events).set({ status: "drawn", drawnAt: AFTER_DRAW }).where(eq(events.id, id));
+    expect(await removeInvitee(owner, id, ben.id)).toEqual({ ok: false, error: "afterDraw" });
+    expect(await addInvitee(owner, id, { displayName: "Late", email: "" })).toEqual({
       ok: false,
       error: "afterDraw",
     });
+  });
+
+  it("still allows adding and removing people past the draw time if the draw hasn't happened", async () => {
+    const id = await newEvent();
+    const ana = await invite(id);
+    expect((await addInvitee(owner, id, { displayName: "Late", email: "" })).ok).toBe(true);
+    expect(await removeInvitee(owner, id, ana.id)).toEqual({ ok: true });
   });
 
   it("makes a new link that replaces the old one but keeps signed-in devices", async () => {

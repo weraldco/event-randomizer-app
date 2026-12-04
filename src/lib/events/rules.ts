@@ -101,9 +101,15 @@ export function getPhase(
 
 export type EditStage = "draft" | "before_draw" | "after_draw";
 
-export function getEditStage(e: Pick<EventState, "status" | "drawAt" | "drawnAt">, now: Date): EditStage {
+/**
+ * "after_draw" means the draw has actually been recorded. A published event
+ * whose draw time has passed but that hasn't been drawn (too few people, or
+ * rules that make a draw impossible) stays in "before_draw", so organizers can
+ * add people or move the dates and let joining and the draw try again.
+ */
+export function getEditStage(e: Pick<EventState, "status" | "drawnAt">): EditStage {
   if (e.status === "draft") return "draft";
-  if (e.status !== "published" || e.drawnAt || now.getTime() >= e.drawAt.getTime()) return "after_draw";
+  if (e.status !== "published" || e.drawnAt) return "after_draw";
   return "before_draw";
 }
 
@@ -126,7 +132,7 @@ export function lockedFields(
   e: Pick<EventState, "status" | "drawAt" | "drawnAt" | "joiningOpensAt">,
   now: Date,
 ): Set<SettingsField> {
-  const stage = getEditStage(e, now);
+  const stage = getEditStage(e);
   if (stage === "draft") return new Set();
   if (stage === "after_draw") return new Set(SETTINGS_FIELDS.filter((f) => !AFTER_DRAW_EDITABLE.has(f)));
   const locked = new Set<SettingsField>(["mode", "currency"]);

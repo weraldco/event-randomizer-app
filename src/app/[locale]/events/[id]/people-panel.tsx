@@ -24,6 +24,10 @@ const KNOWN_ERRORS = [
   "emailLimit",
   "emailFailed",
   "notJoined",
+  "notDrawn",
+  "closed",
+  "tooFew",
+  "cannotRepair",
 ] as const;
 type KnownError = (typeof KNOWN_ERRORS)[number];
 
@@ -45,13 +49,15 @@ type Props = {
   baseUrl: string;
   /** False after the draw: no adding or removing. */
   canChange: boolean;
+  /** After the draw, until the exchange day: someone can be taken out and the draw repaired. */
+  canDropOut: boolean;
   isDraft: boolean;
   maxName: number;
   /** Decides whether counts read as wishlist items or hints. */
   mode: "wishlist" | "surprise";
 };
 
-export function PeoplePanel({ eventId, people, baseUrl, canChange, isDraft, maxName, mode }: Props) {
+export function PeoplePanel({ eventId, people, baseUrl, canChange, canDropOut, isDraft, maxName, mode }: Props) {
   const t = useTranslations("People");
   const joined = people.filter((p) => p.status !== "invited").length;
 
@@ -79,6 +85,7 @@ export function PeoplePanel({ eventId, people, baseUrl, canChange, isDraft, maxN
               person={p}
               baseUrl={baseUrl}
               canChange={canChange}
+              canDropOut={canDropOut}
               maxName={maxName}
               mode={mode}
             />
@@ -144,13 +151,14 @@ function AddPersonForm({ eventId, maxName }: { eventId: string; maxName: number 
   );
 }
 
-type Confirmable = "newLink" | "resetPin" | "remove";
+type Confirmable = "newLink" | "resetPin" | "remove" | "dropOut";
 
 function PersonRow({
   eventId,
   person,
   baseUrl,
   canChange,
+  canDropOut,
   maxName,
   mode,
 }: {
@@ -158,6 +166,7 @@ function PersonRow({
   person: Invitee;
   baseUrl: string;
   canChange: boolean;
+  canDropOut: boolean;
   maxName: number;
   mode: "wishlist" | "surprise";
 }) {
@@ -189,6 +198,7 @@ function PersonRow({
     newLink: t("newLinkConfirm", { name }),
     resetPin: t("resetPinConfirm", { name }),
     remove: t("removeConfirm", { name }),
+    dropOut: t("dropOutConfirm", { name }),
   };
 
   return (
@@ -238,6 +248,11 @@ function PersonRow({
               {t("remove")}
             </Button>
           )}
+          {!canChange && canDropOut && (
+            <Button type="button" variant="ghost" size="sm" className="text-destructive" onClick={() => setConfirming("dropOut")}>
+              {t("dropOut")}
+            </Button>
+          )}
         </div>
 
         {confirming && (
@@ -249,7 +264,7 @@ function PersonRow({
                 name="intent"
                 value={confirming}
                 size="sm"
-                variant={confirming === "remove" ? "destructive" : "default"}
+                variant={confirming === "remove" || confirming === "dropOut" ? "destructive" : "default"}
                 disabled={pending}
               >
                 {t("confirm")}

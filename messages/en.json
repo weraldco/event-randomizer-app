@@ -207,16 +207,22 @@
       "invalidEmail": "Enter a valid email address, or leave it empty.",
       "duplicateEmail": "Someone in this event already has that email.",
       "peopleLimit": "An event can have up to {max} people.",
-      "afterDraw": "People can't be added or removed after the draw.",
+      "afterDraw": "After the draw, people can't be added. Use “Remove from exchange” for someone who is dropping out.",
       "noEmail": "This person has no email address. Copy the link instead.",
       "notPublished": "Publish the event before emailing links.",
       "emailLimit": "You've sent the most invitation emails allowed in a day ({max}). Copy the link instead, or try again tomorrow.",
       "emailFailed": "The email couldn't be sent. Try again, or copy the link instead.",
       "notJoined": "This person hasn't joined yet.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "notDrawn": "The draw hasn't happened yet.",
+      "closed": "The exchange day has passed, so people can't be removed any more.",
+      "tooFew": "At least 3 people have to stay in the exchange.",
+      "cannotRepair": "Removing this person would leave no valid draw under the rules, so they can't be removed."
     },
     "wishCount": "{count, plural, =0 {No wishlist items yet} one {# wishlist item} other {# wishlist items}}",
-    "hintCount": "{count, plural, =0 {No hints yet} one {# hint} other {# hints}}"
+    "hintCount": "{count, plural, =0 {No hints yet} one {# hint} other {# hints}}",
+    "dropOut": "Remove from exchange",
+    "dropOutConfirm": "Remove {name} from the exchange? Their link stops working, and whoever was giving them a gift gets a new person to give to."
   },
   "Join": {
     "invalidTitle": "This link doesn't work",
@@ -322,6 +328,37 @@
         "required": "Enter a hint.",
         "tooLong": "Use up to {max} characters."
       }
+    }
+  },
+  "Draw": {
+    "title": "Draw",
+    "statusDrawn": "The draw is done: {people} people have their pick. Only each person can see who they drew, not even organizers.",
+    "statusReady": "Ready: {joined} people have joined and a valid draw is possible.",
+    "statusTooFew": "Not enough people yet: {joined} joined, and at least {min} are needed.",
+    "statusImpossible": "The rules below make a draw impossible for the {joined} people who have joined. Remove a rule, or wait for more people to join.",
+    "runsAt": "The draw runs automatically on {date}.",
+    "overdue": "The draw time has passed, but the draw couldn't run. Fix the problem above, or move the joining and draw dates in the settings to try again.",
+    "rulesTitle": "Who shouldn't draw each other",
+    "rulesHint": "For couples or housemates, for example. A rule works both ways. A rule that would leave no valid draw is refused.",
+    "noRules": "No rules yet.",
+    "ruleCount": "{count} of {max} rules",
+    "ruleLabel": "{a} and {b}",
+    "removeRule": "Remove",
+    "removeRuleLabel": "Remove the rule for {a} and {b}",
+    "personA": "First person",
+    "personB": "Second person",
+    "choose": "Choose…",
+    "addRule": "Add rule",
+    "adding": "Adding…",
+    "needTwo": "Add at least two people to create rules.",
+    "errors": {
+      "samePerson": "Choose two different people.",
+      "alreadyExists": "That rule already exists.",
+      "ruleLimit": "An event can have up to {max} rules.",
+      "afterDraw": "Rules can't be changed after the draw.",
+      "blocksDraw": "That rule would leave no valid draw for the people in this event, so it wasn't added.",
+      "notFound": "That person wasn't found. Refresh the page and try again.",
+      "generic": "Something went wrong. Please try again."
     }
   }
 }
