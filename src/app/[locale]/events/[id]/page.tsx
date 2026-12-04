@@ -11,8 +11,11 @@ import { fractionDigits, listCurrencies } from "@/lib/events/money";
 import { getEditStage, getPhase, lockedFields, type SettingsField, toFormValues } from "@/lib/events/rules";
 import { getEventAccess, listOrganizers, MAX_CO_ORGANIZERS } from "@/lib/events/service";
 import { listTimeZones } from "@/lib/events/time";
+import { DISPLAY_NAME_MAX, listInvitees } from "@/lib/participants/service";
+import { env } from "@/env";
 import { EventForm, type LockReason } from "../event-form";
 import { DangerZone, LeaveEventButton, OrganizersPanel, PublishCard } from "./event-controls";
+import { PeoplePanel } from "./people-panel";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
 
@@ -61,7 +64,7 @@ async function EventDetails({ params }: Props) {
   for (const f of lockedFields(event, now)) {
     locked[f] = stage === "after_draw" ? "lockedAfterDraw" : f === "joiningOpensAt" ? "lockedAfterOpen" : "lockedAfterPublish";
   }
-  const organizers = await listOrganizers(org, access);
+  const [organizers, people] = await Promise.all([listOrganizers(org, access), listInvitees(access)]);
 
   const [t, tForm, format] = await Promise.all([getTranslations("EventPage"), getTranslations("EventForm"), getFormatter()]);
   const when = (d: Date) => format.dateTime(d, { dateStyle: "medium", timeStyle: "short", timeZone: event.timezone });
@@ -89,6 +92,15 @@ async function EventDetails({ params }: Props) {
       </header>
 
       {event.status === "draft" && <PublishCard eventId={event.id} />}
+
+      <PeoplePanel
+        eventId={event.id}
+        people={people}
+        baseUrl={env.BETTER_AUTH_URL}
+        canChange={stage !== "after_draw"}
+        isDraft={event.status === "draft"}
+        maxName={DISPLAY_NAME_MAX}
+      />
 
       <section className="flex flex-col gap-6">
         <h2 className="text-lg font-semibold">{t("settingsTitle")}</h2>

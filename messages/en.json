@@ -157,10 +157,113 @@
     "coOrganizerInvite": {
       "subject": "You're a co-organizer of {eventName}",
       "body": "Hi!\n\n{inviter} added you as a co-organizer of “{eventName}” on Gift Exchange Draw.\n\nSign in with this email address to manage the event:\n{url}\n\nIf you weren't expecting this, you can ignore this email."
+    },
+    "participantInvite": {
+      "subject": "You're invited to {eventName}",
+      "body": "Hi {name},\n\nYou're invited to the gift exchange \"{eventName}\".\n\nOpen your personal link to join (before {deadline}):\n{url}\n\nThis link is just for you, so please don't share it.\n"
     }
   },
   "NotFound": {
     "title": "Page not found",
     "back": "Go to home"
+  },
+  "People": {
+    "title": "People",
+    "hint": "Add everyone taking part. Each person gets their own link to join; share it by copying it, showing the QR code, or emailing it.",
+    "countSummary": "{joined} of {total} joined",
+    "empty": "No one added yet.",
+    "nameLabel": "Name",
+    "namePlaceholder": "e.g. Ana from Accounting",
+    "nameHint": "Only organizers see this name.",
+    "emailLabel": "Email (optional)",
+    "add": "Add person",
+    "adding": "Adding…",
+    "added": "{name} added.",
+    "statusInvited": "Invited",
+    "statusJoined": "Joined as {nickname}",
+    "statusNeedsPin": "Needs a new PIN",
+    "copyLink": "Copy link",
+    "copied": "Link copied.",
+    "copyFailed": "Couldn't copy. Select the link and copy it yourself.",
+    "showQr": "QR code",
+    "hideQr": "Hide QR code",
+    "qrHint": "Let {name} scan this with their phone camera.",
+    "linkLabel": "Personal link for {name}",
+    "sendEmail": "Email link",
+    "emailSent": "Link sent to {email}.",
+    "newLink": "New link",
+    "newLinkConfirm": "Make a new link for {name}? The old link stops working.",
+    "newLinkDone": "New link made. Share it with {name} again.",
+    "resetPin": "Reset PIN",
+    "resetPinConfirm": "Reset {name}'s PIN? Their devices get signed out, and the next person to open their link sets a new PIN.",
+    "resetPinDone": "PIN reset. Ask {name} to open their link and set a new one.",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name}? Their link stops working.",
+    "confirm": "Yes, continue",
+    "cancel": "Cancel",
+    "draftNote": "Links work once you publish the event. Until then they say the event isn't open yet.",
+    "errors": {
+      "invalidName": "Enter a name (up to {max} characters).",
+      "invalidEmail": "Enter a valid email address, or leave it empty.",
+      "duplicateEmail": "Someone in this event already has that email.",
+      "peopleLimit": "An event can have up to {max} people.",
+      "afterDraw": "People can't be added or removed after the draw.",
+      "noEmail": "This person has no email address. Copy the link instead.",
+      "notPublished": "Publish the event before emailing links.",
+      "emailLimit": "You've sent the most invitation emails allowed in a day ({max}). Copy the link instead, or try again tomorrow.",
+      "emailFailed": "The email couldn't be sent. Try again, or copy the link instead.",
+      "notJoined": "This person hasn't joined yet.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "Join": {
+    "invalidTitle": "This link doesn't work",
+    "invalidBody": "It may have been replaced with a new one. Ask the organizer for your current link.",
+    "notPublished": "This event isn't open yet. Check back later.",
+    "notOpenYet": "Joining opens {date}.",
+    "closedTitle": "Joining has closed",
+    "closedBody": "Joining closed {date}. Ask the organizer if you still want to take part.",
+    "joinTitle": "Join the gift exchange",
+    "joinBody": "Pick a nickname the others will see, and a 4-digit PIN for opening your page on other devices.",
+    "nickname": "Nickname",
+    "nicknameHint": "Other participants see this.",
+    "pin": "4-digit PIN",
+    "pinConfirm": "Repeat the PIN",
+    "pinHint": "You'll need it if you open your link on another phone or computer. Don't share it.",
+    "join": "Join",
+    "joining": "Joining…",
+    "pinTitle": "Enter your PIN",
+    "pinBody": "This device isn't signed in yet. Enter the PIN you chose when you joined.",
+    "signIn": "Continue",
+    "signingIn": "Checking…",
+    "wrongPin": "Wrong PIN. {left, plural, one {# try} other {# tries}} left before PIN entry is locked for a while.",
+    "locked": "Too many wrong tries. Try again after {time}, or ask the organizer to reset your PIN.",
+    "forgotPin": "Forgot your PIN? Ask the organizer to reset it.",
+    "newPinTitle": "Choose a new PIN",
+    "newPinBody": "The organizer reset your PIN. Choose a new 4-digit PIN.",
+    "saveNewPin": "Save PIN",
+    "homeTitle": "You're in, {nickname}!",
+    "homeBody": "The draw happens automatically {date}. Come back to this link after that to see who you're giving a gift to.",
+    "drawDone": "The draw is done.",
+    "budget": "Budget per gift: {amount}",
+    "joiningUntil": "Joining closes {date}.",
+    "exchangeOn": "Exchange day: {date}",
+    "signOut": "Sign out on this device",
+    "privacyNote": "This link is just for you. Please don't share it.",
+    "alreadyJoined": "You've already joined. Enter your PIN to continue.",
+    "generic": "Something went wrong. Please try again.",
+    "errors": {
+      "nickname": {
+        "required": "Enter a nickname.",
+        "tooLong": "Use up to {max} characters.",
+        "taken": "Someone already has that nickname. Try another one."
+      },
+      "pin": {
+        "required": "Enter a PIN.",
+        "invalid": "Use exactly 4 digits.",
+        "mismatch": "The two PINs don't match."
+      }
+    },
+    "tooManyAttempts": "Too many attempts with this link. Please wait an hour and try again."
   }
 }

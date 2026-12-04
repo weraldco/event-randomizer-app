@@ -12,6 +12,17 @@ export const INVITE_EMAIL_WINDOW_MS = 24 * HOUR;
 /** Events one organizer can own that haven't been drawn yet (drafts + published). */
 export const MAX_UPCOMING_EVENTS = 20;
 
+/** People (invitees) per event. */
+export const MAX_PARTICIPANTS_PER_EVENT = 100;
+
+/** Invitation emails to participants one organizer can send per rolling day. */
+export const PARTICIPANT_EMAILS_PER_DAY = 100;
+export const PARTICIPANT_EMAIL_WINDOW_MS = 24 * HOUR;
+
+/** Join / PIN submissions per personal link per hour (bounds slow PIN hashing). */
+export const LINK_ATTEMPTS_PER_HOUR = 20;
+export const LINK_ATTEMPT_WINDOW_MS = HOUR;
+
 /** Sign-in links one email address can request per hour. */
 export const MAGIC_LINKS_PER_HOUR = 5;
 export const MAGIC_LINK_WINDOW_MS = HOUR;

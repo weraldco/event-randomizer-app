@@ -125,11 +125,17 @@ export const participants = pgTable(
     displayName: text().notNull(),
     /** Optional; only needed for emailed invites and reminders. */
     email: text(),
-    /** SHA-256 of the personal invite token. The raw token is never stored. */
+    /**
+     * SHA-256 of the personal invite token. The token itself is derived from a
+     * server secret, the participant id and `inviteTokenVersion`, so it is never
+     * stored; bumping the version makes a new link and kills the old one.
+     */
     inviteTokenHash: text().notNull().unique(),
+    inviteTokenVersion: integer().notNull().default(1),
     nickname: text(),
     /** Normalized nickname (trimmed, lowercased) for per-event uniqueness. */
     nicknameKey: text(),
+    /** Null before joining, and after an organizer resets the PIN (next visitor sets a new one). */
     pinHash: text(),
     pinFailedAttempts: integer().notNull().default(0),
     pinLockedUntil: timestamp(tz),
@@ -149,13 +155,15 @@ export const participants = pgTable(
     check("participants_email_lowercase", sql`${t.email} is null or ${t.email} = lower(${t.email})`),
     check(
       "participants_joined_complete",
-      sql`${t.joinedAt} is null or (${t.nickname} is not null and ${t.nicknameKey} is not null and ${t.pinHash} is not null)`,
+      sql`${t.joinedAt} is null or (${t.nickname} is not null and ${t.nicknameKey} is not null)`,
     ),
     check(
       "participants_nickname_length",
       sql`${t.nickname} is null or char_length(${t.nickname}) between 1 and 40`,
     ),
     check("participants_pin_attempts_non_negative", sql`${t.pinFailedAttempts} >= 0`),
+    check("participants_pin_only_after_join", sql`${t.pinHash} is null or ${t.joinedAt} is not null`),
+    check("participants_invite_version_positive", sql`${t.inviteTokenVersion} >= 1`),
     check("participants_locale", sql`${t.locale} in ('en', 'fil')`),
   ],
 );
