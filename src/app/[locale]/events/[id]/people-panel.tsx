@@ -47,9 +47,11 @@ type Props = {
   canChange: boolean;
   isDraft: boolean;
   maxName: number;
+  /** Decides whether counts read as wishlist items or hints. */
+  mode: "wishlist" | "surprise";
 };
 
-export function PeoplePanel({ eventId, people, baseUrl, canChange, isDraft, maxName }: Props) {
+export function PeoplePanel({ eventId, people, baseUrl, canChange, isDraft, maxName, mode }: Props) {
   const t = useTranslations("People");
   const joined = people.filter((p) => p.status !== "invited").length;
 
@@ -78,6 +80,7 @@ export function PeoplePanel({ eventId, people, baseUrl, canChange, isDraft, maxN
               baseUrl={baseUrl}
               canChange={canChange}
               maxName={maxName}
+              mode={mode}
             />
           ))}
         </ul>
@@ -149,12 +152,14 @@ function PersonRow({
   baseUrl,
   canChange,
   maxName,
+  mode,
 }: {
   eventId: string;
   person: Invitee;
   baseUrl: string;
   canChange: boolean;
   maxName: number;
+  mode: "wishlist" | "surprise";
 }) {
   const t = useTranslations("People");
   const locale = useLocale();
@@ -192,6 +197,11 @@ function PersonRow({
         <div className="flex min-w-0 flex-col">
           <span className="truncate text-sm font-medium">{name}</span>
           {person.email && <span className="truncate text-xs text-muted-foreground">{person.email}</span>}
+          {person.status === "joined" && (
+            <span className="text-xs text-muted-foreground">
+              {mode === "wishlist" ? t("wishCount", { count: person.ideas }) : t("hintCount", { count: person.ideas })}
+            </span>
+          )}
         </div>
         <Badge variant={person.status === "joined" ? "default" : person.status === "needsPin" ? "destructive" : "outline"}>
           {person.status === "joined"

@@ -214,7 +214,9 @@
       "emailFailed": "The email couldn't be sent. Try again, or copy the link instead.",
       "notJoined": "This person hasn't joined yet.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "wishCount": "{count, plural, =0 {No wishlist items yet} one {# wishlist item} other {# wishlist items}}",
+    "hintCount": "{count, plural, =0 {No hints yet} one {# hint} other {# hints}}"
   },
   "Join": {
     "invalidTitle": "This link doesn't work",
@@ -265,5 +267,61 @@
       }
     },
     "tooManyAttempts": "Too many attempts with this link. Please wait an hour and try again."
+  },
+  "Wishes": {
+    "wishlistTitle": "My wishlist",
+    "wishlistHint": "Add a few things you'd like (up to {max}). Your Santa sees this list after the draw.",
+    "hintsTitle": "Hints for your Santa",
+    "hintsHint": "This exchange is a surprise, but you can leave up to {max} hints, like “likes coffee”. Your Santa sees them after the draw.",
+    "afterDraw": "Your Santa can already see this, so changes show up for them right away.",
+    "closed": "The exchange day has passed, so this can't be changed any more.",
+    "emptyWishlist": "Nothing on your wishlist yet.",
+    "emptyHints": "No hints yet.",
+    "title": "What would you like?",
+    "titlePlaceholder": "e.g. Wireless earbuds",
+    "url": "Link (optional)",
+    "urlPlaceholder": "e.g. shopee.ph/…",
+    "priceMin": "Price from (optional)",
+    "priceMax": "Price up to (optional)",
+    "chipIn": "If it costs more than the budget, I'll chip in for the difference.",
+    "hint": "Hint",
+    "hintPlaceholder": "e.g. Loves coffee and plants",
+    "add": "Add",
+    "adding": "Adding…",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "editLabel": "Edit “{title}”",
+    "remove": "Remove",
+    "removeLabel": "Remove “{title}”",
+    "moveUp": "Move “{title}” up",
+    "moveDown": "Move “{title}” down",
+    "opensInNewTab": "(opens in a new tab)",
+    "priceRange": "{min} – {max}",
+    "priceFrom": "From {min}",
+    "priceUpTo": "Up to {max}",
+    "overBudget": "Over budget",
+    "chipsIn": "Will chip in for the difference",
+    "limitReached": "You've reached the limit of {max}. Remove one to add another.",
+    "generic": "Something went wrong. Please refresh the page and try again.",
+    "errors": {
+      "title": {
+        "required": "Enter what you'd like.",
+        "tooLong": "Use up to {max} characters."
+      },
+      "url": {
+        "invalidUrl": "Enter a web link, like shopee.ph/… or https://…",
+        "tooLong": "That link is too long."
+      },
+      "price": {
+        "invalidPrice": "Enter an amount like 500 or 1,250.50.",
+        "priceRange": "“Up to” can't be less than “from”."
+      },
+      "text": {
+        "required": "Enter a hint.",
+        "tooLong": "Use up to {max} characters."
+      }
+    }
   }
 }

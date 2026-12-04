@@ -100,6 +100,7 @@ async function EventDetails({ params }: Props) {
         canChange={stage !== "after_draw"}
         isDraft={event.status === "draft"}
         maxName={DISPLAY_NAME_MAX}
+        mode={event.mode}
       />
 
       <section className="flex flex-col gap-6">

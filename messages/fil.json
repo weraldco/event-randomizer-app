@@ -214,7 +214,9 @@
       "emailFailed": "Hindi naipadala ang email. Subukan ulit, o kopyahin na lang ang link.",
       "notJoined": "Hindi pa sumasali ang taong ito.",
       "generic": "May nangyaring mali. Pakisubukan ulit."
-    }
+    },
+    "wishCount": "{count, plural, =0 {Wala pang laman ang wishlist} one {# item sa wishlist} other {# item sa wishlist}}",
+    "hintCount": "{count, plural, =0 {Wala pang pahiwatig} one {# pahiwatig} other {# pahiwatig}}"
   },
   "Join": {
     "invalidTitle": "Hindi gumagana ang link na ito",
@@ -265,5 +267,61 @@
       }
     },
     "tooManyAttempts": "Masyadong maraming pagsubok gamit ang link na ito. Maghintay nang isang oras at subukan ulit."
+  },
+  "Wishes": {
+    "wishlistTitle": "Ang wishlist ko",
+    "wishlistHint": "Maglagay ng ilang gusto mo (hanggang {max}). Makikita ito ng Santa mo pagkatapos ng bunutan.",
+    "hintsTitle": "Mga pahiwatig para sa Santa mo",
+    "hintsHint": "Surprise ang exchange na ito, pero puwede kang mag-iwan ng hanggang {max} pahiwatig, gaya ng “mahilig sa kape”. Makikita ito ng Santa mo pagkatapos ng bunutan.",
+    "afterDraw": "Nakikita na ito ng Santa mo, kaya makikita agad niya ang mga babaguhin mo.",
+    "closed": "Lumipas na ang araw ng palitan, kaya hindi na ito mababago.",
+    "emptyWishlist": "Wala pang laman ang wishlist mo.",
+    "emptyHints": "Wala pang pahiwatig.",
+    "title": "Ano ang gusto mo?",
+    "titlePlaceholder": "hal. Wireless earbuds",
+    "url": "Link (opsyonal)",
+    "urlPlaceholder": "hal. shopee.ph/…",
+    "priceMin": "Presyo mula (opsyonal)",
+    "priceMax": "Presyo hanggang (opsyonal)",
+    "chipIn": "Kung lampas sa budget ang presyo, ako na ang magdadagdag sa kulang.",
+    "hint": "Pahiwatig",
+    "hintPlaceholder": "hal. Mahilig sa kape at halaman",
+    "add": "Idagdag",
+    "adding": "Idinadagdag…",
+    "save": "I-save",
+    "saving": "Sine-save…",
+    "cancel": "Kanselahin",
+    "edit": "I-edit",
+    "editLabel": "I-edit ang “{title}”",
+    "remove": "Alisin",
+    "removeLabel": "Alisin ang “{title}”",
+    "moveUp": "Iakyat ang “{title}”",
+    "moveDown": "Ibaba ang “{title}”",
+    "opensInNewTab": "(magbubukas sa bagong tab)",
+    "priceRange": "{min} – {max}",
+    "priceFrom": "Mula {min}",
+    "priceUpTo": "Hanggang {max}",
+    "overBudget": "Lampas sa budget",
+    "chipsIn": "Magdadagdag sa kulang",
+    "limitReached": "Naabot mo na ang limitang {max}. Mag-alis muna ng isa para makapagdagdag.",
+    "generic": "May nangyaring mali. Paki-refresh ang page at subukan ulit.",
+    "errors": {
+      "title": {
+        "required": "Ilagay kung ano ang gusto mo.",
+        "tooLong": "Hanggang {max} character lang."
+      },
+      "url": {
+        "invalidUrl": "Maglagay ng web link, gaya ng shopee.ph/… o https://…",
+        "tooLong": "Masyadong mahaba ang link."
+      },
+      "price": {
+        "invalidPrice": "Maglagay ng halaga gaya ng 500 o 1,250.50.",
+        "priceRange": "Hindi puwedeng mas mababa ang “hanggang” sa “mula”."
+      },
+      "text": {
+        "required": "Maglagay ng pahiwatig.",
+        "tooLong": "Hanggang {max} character lang."
+      }
+    }
   }
 }
