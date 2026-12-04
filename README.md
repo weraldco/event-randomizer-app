@@ -8,9 +8,9 @@ A web app for monito/monita and Christmas gift-exchange draws. The organizer inv
 | --- | --- | --- |
 | 1 | Project setup, database schema, organizer sign-in (email link) | Done |
 | 2 | Event creation, settings, co-organizers | Done (PR #1) |
-| 3 | Invites, personal links, QR codes, joining (nickname + PIN) | Done (on `feat/03-joining`) |
-| 4 | Wishlist mode and Surprise mode | Next |
-| 5 | Draw engine: exclusions, fallback, dropout repair (test-first) | Planned |
+| 3 | Invites, personal links, QR codes, joining (nickname + PIN) | Done (PR #3) |
+| 4 | Wishlist mode and Surprise mode | Done (on `feat/04-wishes`) |
+| 5 | Draw engine: exclusions, fallback, dropout repair (test-first) | Next |
 | 6 | Scheduled draw (countdown/first-visit trigger + daily cron) | Planned |
 | 7 | Reveal page (tap to reveal) and anonymous Q&A | Planned |
 | 8 | Email reminders, exchange day and Santa reveal | Planned |
@@ -56,7 +56,8 @@ src/app/api/auth/        Better Auth endpoints
 src/db/schema/           Drizzle tables (auth.ts = Better Auth, app.ts = domain)
 src/lib/auth/            auth config, Next.js auth instance, session helpers
 src/lib/events/          event rules (pure), time zones, money, and the access-checked service
-src/lib/participants/    invite links, PINs, device sign-in, and the people service
+src/lib/participants/    invite links, PINs, device sign-in, the people service, and wishlists/hints
+src/lib/text.ts          shared cleanup for single-line user text
 src/lib/email.ts         email sending (Resend, or console in development)
 src/i18n/                locale routing and request config
 messages/                en.json / fil.json translations
@@ -81,6 +82,15 @@ tests/                   Vitest suites and helpers
 - An organizer can reset a person's PIN: all their devices are signed out, and the next person to open their link chooses a new PIN.
 - People can be added and removed until the draw. Invite pages send `Referrer-Policy: no-referrer` and are kept out of search engines.
 
+## Wishlists and hints (step 4)
+
+- In **Wishlist mode**, each person keeps a wishlist on their personal page: up to 10 items, each with a title (up to 200 characters), an optional link and an optional price range in the event currency. Items priced above the budget are marked "Over budget", and the person can tick "I'll chip in for the difference".
+- In **Surprise mode**, each person can leave up to 5 short hints for their Santa (up to 200 characters each).
+- Items and hints can be added, edited, removed and reordered once the event is published, until the exchange day (with no cutoff if there's no exchange day). The giver sees them after the draw (step 7).
+- Every change needs the personal link **and** a device signed in for that person; the link alone can't edit anything. Each change locks the person's row, so the limits hold even with parallel requests.
+- Links must be http or https (no embedded username or password), up to 2048 characters. "shopee.ph/…" is saved as `https://shopee.ph/…`. They open in a new tab with `rel="noopener noreferrer nofollow ugc"`, and the server never fetches them.
+- Organizers see only how many items or hints each person has added, never what they are.
+
 ## Abuse limits
 
 Set in `src/lib/limits.ts` and counted in the `action_limits` table, so deleting an event doesn't reset them:
@@ -92,6 +102,15 @@ Set in `src/lib/limits.ts` and counted in the `action_limits` table, so deleting
 - 5 sign-in links per inbox per hour (`name+tag@` variants and Gmail dot variants count as the same inbox), on top of the per-IP limit Better Auth applies in production.
 
 Old counters are cleared by `pruneExpiredQuotas()`, which the daily cron will call (step 6). Known trade-off: anyone can use up an address's 5 sign-in links for an hour.
+
+## Before launch
+
+Not needed for local development, but required before real people use the app:
+
+- **Email domain**: set up a sending domain in Resend (SPF, DKIM, DMARC) and set `RESEND_API_KEY` and `EMAIL_FROM` in production. Without a key, development only logs emails to the console and production refuses to send (sign-in won't work).
+- **Per-recipient email limit**: add a cap on emails to any one address across all organizers (proposed: 5 per address per day, counting co-organizer and participant invitations, keyed by `inboxKey()`), so the app can't be used to flood someone's inbox. Do this together with the email domain.
+- **Database**: provision Neon Postgres, set `DATABASE_URL` in production, and run `pnpm db:migrate` against it.
+- **Secrets**: set a strong, unique `BETTER_AUTH_SECRET` in production and never rotate it casually (it changes every invite link), and set `BETTER_AUTH_URL` to the public URL.
 
 ## Key rules enforced by the database
 

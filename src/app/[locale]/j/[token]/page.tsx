@@ -7,7 +7,10 @@ import { fractionDigits } from "@/lib/events/money";
 import { getPhase } from "@/lib/events/rules";
 import { readDeviceToken } from "@/lib/participants/device-cookie";
 import { isDeviceSignedIn, NICKNAME_MAX, resolveInvite } from "@/lib/participants/service";
+import { canEditWishes } from "@/lib/participants/wish-rules";
+import { listHints, listWishes } from "@/lib/participants/wishes";
 import { DeviceSignOutButton, JoinForm, NewPinForm, PinForm } from "./invite-forms";
+import { HintsEditor, WishlistEditor } from "./wish-editor";
 
 // Personal links must not leak to other sites or search engines.
 export const metadata: Metadata = {
@@ -105,12 +108,29 @@ async function Invite({ params }: Props) {
     body = <PinForm token={token} timeZone={event.timezone} />;
   } else {
     const drawn = phase === "drawn" || phase === "completed";
+    const editable = canEditWishes(event, now);
+    const list =
+      event.mode === "wishlist" ? (
+        <WishlistEditor
+          token={token}
+          items={await listWishes(participant.id)}
+          editable={editable}
+          afterDraw={drawn}
+          currency={event.currency}
+          budgetMinor={event.budgetMinor}
+        />
+      ) : (
+        <HintsEditor token={token} hints={await listHints(participant.id)} editable={editable} afterDraw={drawn} />
+      );
     body = (
-      <section className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 p-5">
-        <h2 className="text-lg font-semibold break-words">{t("homeTitle", { nickname: participant.nickname ?? "" })}</h2>
-        <p className="text-sm">{drawn ? t("drawDone") : t("homeBody", { date: when(event.drawAt) })}</p>
-        <DeviceSignOutButton token={token} />
-      </section>
+      <>
+        <section className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 p-5">
+          <h2 className="text-lg font-semibold break-words">{t("homeTitle", { nickname: participant.nickname ?? "" })}</h2>
+          <p className="text-sm">{drawn ? t("drawDone") : t("homeBody", { date: when(event.drawAt) })}</p>
+          <DeviceSignOutButton token={token} />
+        </section>
+        {list}
+      </>
     );
   }
 

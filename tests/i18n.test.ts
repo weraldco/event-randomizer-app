@@ -13,7 +13,8 @@ function flatten(tree: Tree, prefix = ""): Record<string, string> {
   }, {});
 }
 
-const placeholders = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
+// An ICU argument is "{name}" or "{name, plural, …}"; plural branch text like "{No items}" is not one.
+const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]).sort();
 
 describe("translations", () => {
   const enFlat = flatten(en);
