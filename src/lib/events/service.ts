@@ -23,7 +23,7 @@ export type EventRow = typeof events.$inferSelect;
 export type OrganizerRole = (typeof eventOrganizers.$inferSelect)["role"];
 export type EventAccess = { event: EventRow; role: OrganizerRole };
 
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+export type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 
 type NotAllowed = { ok: false; error: "notFound" | "forbidden" };
 const notFound = { ok: false, error: "notFound" } as const;
@@ -32,8 +32,11 @@ const forbidden = { ok: false, error: "forbidden" } as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const normalizeEmail = (email: string) => email.trim().toLowerCase();
 
-/** The event plus the caller's role, or null if they don't organize it. */
-async function findAccess(executor: Db | Tx, userId: string, eventId: string, lock: boolean) {
+/**
+ * The event plus the caller's role, or null if they don't organize it. With
+ * `lock`, call inside a transaction: the event row stays locked until it ends.
+ */
+export async function findAccess(executor: Db | Tx, userId: string, eventId: string, lock: boolean) {
   if (!UUID.test(eventId)) return null;
   if (lock) {
     // Lock the event row first (serializes edits with each other and with the

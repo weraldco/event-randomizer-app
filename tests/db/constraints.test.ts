@@ -81,12 +81,20 @@ describe("participants", () => {
     await expect(createParticipant(eventB.id, { nickname: "Santa", nicknameKey: "santa" })).resolves.toBeDefined();
   });
 
-  it("cannot be marked joined without a nickname and PIN", async () => {
+  it("cannot be marked joined without a nickname", async () => {
     const event = await createEvent();
     await expectConstraintViolation(
-      createParticipant(event.id, { joinedAt: new Date(), nickname: "Elf", nicknameKey: "elf" }),
+      createParticipant(event.id, { joinedAt: new Date(), pinHash: "x" }),
       "participants_joined_complete",
     );
+  });
+
+  it("allows a joined person without a PIN (after a reset) but not a PIN before joining", async () => {
+    const event = await createEvent();
+    await expect(
+      createParticipant(event.id, { joinedAt: new Date(), nickname: "Elf", nicknameKey: "elf" }),
+    ).resolves.toBeDefined();
+    await expectConstraintViolation(createParticipant(event.id, { pinHash: "x" }), "participants_pin_only_after_join");
   });
 });
 

@@ -157,10 +157,113 @@
     "coOrganizerInvite": {
       "subject": "Co-organizer ka na ng {eventName}",
       "body": "Hi!\n\nIdinagdag ka ni {inviter} bilang co-organizer ng “{eventName}” sa Gift Exchange Draw.\n\nMag-sign in gamit ang email address na ito para ma-manage ang event:\n{url}\n\nKung hindi mo ito inaasahan, puwede mong balewalain ang email na ito."
+    },
+    "participantInvite": {
+      "subject": "Imbitado ka sa {eventName}",
+      "body": "Hi {name},\n\nImbitado ka sa gift exchange na \"{eventName}\".\n\nBuksan ang personal mong link para sumali (hanggang {deadline}):\n{url}\n\nPara sa iyo lang ang link na ito, kaya pakiusap huwag itong ibahagi.\n"
     }
   },
   "NotFound": {
     "title": "Hindi makita ang page",
     "back": "Bumalik sa home"
+  },
+  "People": {
+    "title": "Mga kasali",
+    "hint": "Idagdag ang lahat ng kasali. May sariling link ang bawat isa para makasali; ibahagi ito sa pag-copy, sa QR code, o sa email.",
+    "countSummary": "{joined} sa {total} ang nakasali na",
+    "empty": "Wala pang naidagdag.",
+    "nameLabel": "Pangalan",
+    "namePlaceholder": "hal. Ana ng Accounting",
+    "nameHint": "Mga organizer lang ang makakakita ng pangalang ito.",
+    "emailLabel": "Email (opsyonal)",
+    "add": "Idagdag",
+    "adding": "Idinadagdag…",
+    "added": "Naidagdag si {name}.",
+    "statusInvited": "Inimbitahan",
+    "statusJoined": "Sumali bilang {nickname}",
+    "statusNeedsPin": "Kailangan ng bagong PIN",
+    "copyLink": "Kopyahin ang link",
+    "copied": "Nakopya ang link.",
+    "copyFailed": "Hindi makopya. Piliin ang link at kopyahin ito.",
+    "showQr": "QR code",
+    "hideQr": "Itago ang QR code",
+    "qrHint": "Ipa-scan ito kay {name} gamit ang camera ng phone niya.",
+    "linkLabel": "Personal na link ni {name}",
+    "sendEmail": "I-email ang link",
+    "emailSent": "Naipadala ang link sa {email}.",
+    "newLink": "Bagong link",
+    "newLinkConfirm": "Gawan ng bagong link si {name}? Hindi na gagana ang luma.",
+    "newLinkDone": "May bagong link na. Ibahagi ulit kay {name}.",
+    "resetPin": "I-reset ang PIN",
+    "resetPinConfirm": "I-reset ang PIN ni {name}? Masa-sign out ang mga device niya, at ang susunod na magbubukas ng link niya ang gagawa ng bagong PIN.",
+    "resetPinDone": "Na-reset ang PIN. Sabihan si {name} na buksan ang link niya at gumawa ng bago.",
+    "remove": "Alisin",
+    "removeConfirm": "Alisin si {name}? Hindi na gagana ang link niya.",
+    "confirm": "Oo, ituloy",
+    "cancel": "Kanselahin",
+    "draftNote": "Gagana ang mga link kapag na-publish mo na ang event. Bago noon, makikita nilang hindi pa bukas ang event.",
+    "errors": {
+      "invalidName": "Maglagay ng pangalan (hanggang {max} character).",
+      "invalidEmail": "Maglagay ng tamang email address, o iwanang blangko.",
+      "duplicateEmail": "May kasali na sa event na ito na may ganyang email.",
+      "peopleLimit": "Hanggang {max} tao lang ang puwede sa isang event.",
+      "afterDraw": "Hindi na puwedeng magdagdag o mag-alis ng tao pagkatapos ng bunutan.",
+      "noEmail": "Walang email address ang taong ito. Kopyahin na lang ang link.",
+      "notPublished": "I-publish muna ang event bago mag-email ng mga link.",
+      "emailLimit": "Naabot mo na ang pinakamaraming imbitasyon sa email sa isang araw ({max}). Kopyahin na lang ang link, o subukan ulit bukas.",
+      "emailFailed": "Hindi naipadala ang email. Subukan ulit, o kopyahin na lang ang link.",
+      "notJoined": "Hindi pa sumasali ang taong ito.",
+      "generic": "May nangyaring mali. Pakisubukan ulit."
+    }
+  },
+  "Join": {
+    "invalidTitle": "Hindi gumagana ang link na ito",
+    "invalidBody": "Baka napalitan na ito ng bago. Hingin sa organizer ang kasalukuyan mong link.",
+    "notPublished": "Hindi pa bukas ang event na ito. Bumalik ulit mamaya.",
+    "notOpenYet": "Magbubukas ang pagsali sa {date}.",
+    "closedTitle": "Sarado na ang pagsali",
+    "closedBody": "Nagsara ang pagsali noong {date}. Kausapin ang organizer kung gusto mo pa ring sumali.",
+    "joinTitle": "Sumali sa gift exchange",
+    "joinBody": "Pumili ng nickname na makikita ng iba, at 4-digit na PIN para mabuksan ang page mo sa ibang device.",
+    "nickname": "Nickname",
+    "nicknameHint": "Makikita ito ng ibang kasali.",
+    "pin": "4-digit na PIN",
+    "pinConfirm": "Ulitin ang PIN",
+    "pinHint": "Kakailanganin mo ito kapag binuksan mo ang link sa ibang phone o computer. Huwag itong ibahagi.",
+    "join": "Sumali",
+    "joining": "Sumasali…",
+    "pinTitle": "Ilagay ang PIN mo",
+    "pinBody": "Hindi pa naka-sign in ang device na ito. Ilagay ang PIN na pinili mo noong sumali ka.",
+    "signIn": "Magpatuloy",
+    "signingIn": "Sinusuri…",
+    "wrongPin": "Mali ang PIN. {left, plural, one {# subok} other {# subok}} na lang bago pansamantalang ma-lock ang paglalagay ng PIN.",
+    "locked": "Masyadong maraming maling subok. Subukan ulit pagkalipas ng {time}, o hilingin sa organizer na i-reset ang PIN mo.",
+    "forgotPin": "Nakalimutan ang PIN? Hilingin sa organizer na i-reset ito.",
+    "newPinTitle": "Pumili ng bagong PIN",
+    "newPinBody": "Ni-reset ng organizer ang PIN mo. Pumili ng bagong 4-digit na PIN.",
+    "saveNewPin": "I-save ang PIN",
+    "homeTitle": "Kasali ka na, {nickname}!",
+    "homeBody": "Awtomatikong mangyayari ang bunutan sa {date}. Balikan ang link na ito pagkatapos noon para makita kung sino ang reregaluhan mo.",
+    "drawDone": "Tapos na ang bunutan.",
+    "budget": "Budget bawat regalo: {amount}",
+    "joiningUntil": "Magsasara ang pagsali sa {date}.",
+    "exchangeOn": "Araw ng palitan: {date}",
+    "signOut": "Mag-sign out sa device na ito",
+    "privacyNote": "Para sa iyo lang ang link na ito. Pakiusap, huwag itong ibahagi.",
+    "alreadyJoined": "Nakasali ka na. Ilagay ang PIN mo para magpatuloy.",
+    "generic": "May nangyaring mali. Pakisubukan ulit.",
+    "errors": {
+      "nickname": {
+        "required": "Maglagay ng nickname.",
+        "tooLong": "Hanggang {max} character lang.",
+        "taken": "May gumagamit na ng nickname na iyan. Sumubok ng iba."
+      },
+      "pin": {
+        "required": "Maglagay ng PIN.",
+        "invalid": "Eksaktong 4 na numero.",
+        "mismatch": "Hindi magkapareho ang dalawang PIN."
+      }
+    },
+    "tooManyAttempts": "Masyadong maraming pagsubok gamit ang link na ito. Maghintay nang isang oras at subukan ulit."
   }
 }
