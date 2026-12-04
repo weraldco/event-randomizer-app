@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { Link } from "@/i18n/navigation";
 import { LanguageSwitcher } from "./language-switcher";
 
@@ -13,7 +13,10 @@ export function SiteHeader({ children }: { children?: ReactNode }) {
         </Link>
         <div className="flex items-center gap-3">
           {children}
-          <LanguageSwitcher />
+          {/* Reads the current URL, which on dynamic routes (/events/[id]) is only known at request time. */}
+          <Suspense fallback={<div aria-hidden className="h-[30px] w-20" />}>
+            <LanguageSwitcher />
+          </Suspense>
         </div>
       </div>
     </header>

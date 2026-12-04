@@ -4,6 +4,7 @@ import { closeDb, db } from "@/db";
 import { rateLimit, user, verification } from "@/db/schema";
 import { authOptions } from "@/lib/auth/config";
 import { devOutbox } from "@/lib/email";
+import { MAGIC_LINKS_PER_HOUR } from "@/lib/limits";
 import { resetDb } from "../helpers/db";
 
 // Same options as the app, without the Next.js-only cookie plugin.
@@ -87,7 +88,7 @@ describe("organizer magic-link sign-in", () => {
 
   it("rate-limits sign-in requests per IP using database storage (production setting)", async () => {
     const limited = betterAuth({ ...authOptions, rateLimit: { enabled: true, storage: "database" } });
-    const send = (ip: string) =>
+    const send = (ip: string, email = EMAIL) =>
       limited.handler(
         new Request("http://localhost:3000/api/auth/sign-in/magic-link", {
           method: "POST",
@@ -96,7 +97,7 @@ describe("organizer magic-link sign-in", () => {
             origin: "http://localhost:3000",
             "x-vercel-forwarded-for": ip,
           },
-          body: JSON.stringify({ email: EMAIL, callbackURL: CALLBACK }),
+          body: JSON.stringify({ email, callbackURL: CALLBACK }),
         }),
       );
 
@@ -105,10 +106,36 @@ describe("organizer magic-link sign-in", () => {
     expect(statuses.slice(0, 5)).toEqual([200, 200, 200, 200, 200]);
     expect(statuses[5]).toBe(429);
 
-    // A different IP is not affected.
-    expect((await send("203.0.113.8")).status).toBe(200);
+    // A different IP is not affected (different address too, so the
+    // per-address limit, tested separately, doesn't kick in).
+    expect((await send("203.0.113.8", "someone-else@example.com")).status).toBe(200);
     // Counters live in Postgres, so they survive across serverless instances.
     expect(await db.select().from(rateLimit)).not.toHaveLength(0);
+  });
+
+  it(`sends at most ${MAGIC_LINKS_PER_HOUR} links per email address per hour, from any IP`, async () => {
+    for (let i = 0; i < MAGIC_LINKS_PER_HOUR; i++) await requestLink();
+    const sent = devOutbox.length;
+    const blocked = await auth.api
+      .signInMagicLink({ body: { email: EMAIL, callbackURL: CALLBACK }, headers: new Headers() })
+      .then(
+        () => null,
+        (e: { statusCode?: number }) => e,
+      );
+    expect(blocked?.statusCode).toBe(429);
+    expect(devOutbox.length).toBe(sent);
+    // "+tag" variants of the same inbox share the limit.
+    const variant = await auth.api
+      .signInMagicLink({ body: { email: "organizer+again@example.com", callbackURL: CALLBACK }, headers: new Headers() })
+      .then(
+        () => null,
+        (e: { statusCode?: number }) => e,
+      );
+    expect(variant?.statusCode).toBe(429);
+    // A different address is unaffected.
+    await expect(
+      auth.api.signInMagicLink({ body: { email: "other@example.com", callbackURL: CALLBACK }, headers: new Headers() }),
+    ).resolves.toBeDefined();
   });
 
   it("sends the email in Filipino when asked, and falls back to English for unknown locales", async () => {

@@ -1,10 +1,13 @@
 import type { BetterAuthOptions } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { magicLink } from "better-auth/plugins/magic-link";
 import { db } from "@/db";
+import { consumeQuota } from "@/db/quota";
 import { account, rateLimit, session, user, verification } from "@/db/schema";
 import { env } from "@/env";
 import { sendMagicLinkEmail } from "@/lib/emails/magic-link";
+import { inboxKey, MAGIC_LINK_WINDOW_MS, MAGIC_LINKS_PER_HOUR } from "@/lib/limits";
 
 export const MAGIC_LINK_TTL_SECONDS = 15 * 60;
 
@@ -37,6 +40,13 @@ export const authOptions = {
       // Only a hash of the token is stored, so a database leak can't be used to sign in.
       storeToken: "hashed",
       sendMagicLink: async ({ email, url, metadata }) => {
+        // Per-address limit (always on, unlike the per-IP limit), so nobody can
+        // flood one inbox from many IPs. The same answer is given whether or not
+        // an account exists, so it doesn't reveal who has signed up.
+        const key = `magic-link:${inboxKey(email)}`;
+        if (!(await consumeQuota(db, key, MAGIC_LINKS_PER_HOUR, MAGIC_LINK_WINDOW_MS))) {
+          throw new APIError("TOO_MANY_REQUESTS", { message: "Too many sign-in links requested. Try again later." });
+        }
         await sendMagicLinkEmail({ email, url, requestedLocale: metadata?.locale });
       },
     }),
