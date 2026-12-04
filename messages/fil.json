@@ -1,0 +1,54 @@
+{
+  "Metadata": {
+    "title": "Gift Exchange Draw",
+    "description": "Bunutan para sa exchange gift, kahit hindi kumpleto ang lahat."
+  },
+  "Common": {
+    "appName": "Gift Exchange Draw",
+    "language": "Wika",
+    "english": "English",
+    "filipino": "Filipino"
+  },
+  "Home": {
+    "title": "Bunutan para sa exchange gift — kahit hindi kumpleto ang lahat",
+    "subtitle": "Imbitahan ang grupo mo, hayaang maglagay ng wishlist ang bawat isa, at kusang magaganap ang bunutan sa oras na itinakda mo. Makikita ng mga abala ang nabunot nila kapag binuksan nila ang kanilang link.",
+    "cta": "Mag-organisa ng event",
+    "howTitle": "Paano ito gumagana",
+    "step1": "Gumawa ng event at imbitahan ang mga kasali gamit ang kani-kanilang personal na link.",
+    "step2": "Sasali ang bawat isa gamit ang nickname at maglalagay ng wishlist bago ang deadline.",
+    "step3": "Sa oras ng bunutan, sabay-sabay na mabubunot ang lahat. Ang sariling nabunot lang ang makikita ng bawat isa."
+  },
+  "Login": {
+    "title": "Mag-sign in bilang organizer",
+    "description": "Magpapadala kami ng sign-in link sa email mo. Hindi kailangan ng password.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "ikaw@example.com",
+    "submit": "Ipadala ang sign-in link",
+    "sending": "Ipinapadala…",
+    "sentTitle": "Tingnan ang email mo",
+    "sentBody": "Nagpadala kami ng sign-in link sa {email}. Mag-e-expire ito sa loob ng 15 minuto.",
+    "useDifferent": "Gumamit ng ibang email",
+    "errorGeneric": "Nagkaproblema. Pakisubukan ulit.",
+    "errorRateLimited": "Masyadong maraming pagsubok. Maghintay ng isang minuto at subukan ulit.",
+    "invalidEmail": "Maglagay ng tamang email address.",
+    "linkExpired": "Hindi na valid o nag-expire na ang sign-in link na iyon. Humingi ng bago."
+  },
+  "Dashboard": {
+    "title": "Mga event mo",
+    "signedInAs": "Naka-sign in bilang {email}",
+    "signOut": "Mag-sign out",
+    "emptyTitle": "Wala pang event",
+    "emptyBody": "Susunod nang idadagdag ang paggawa ng event.",
+    "loading": "Nilo-load ang dashboard mo…"
+  },
+  "Email": {
+    "magicLink": {
+      "subject": "Ang iyong sign-in link",
+      "body": "Hi!\n\nI-click ang link sa ibaba para mag-sign in sa Gift Exchange Draw. Mag-e-expire ito sa loob ng 15 minuto.\n\n{url}\n\nKung hindi ikaw ang humiling nito, puwede mong balewalain ang email na ito."
+    }
+  },
+  "NotFound": {
+    "title": "Hindi makita ang page",
+    "back": "Bumalik sa home"
+  }
+}

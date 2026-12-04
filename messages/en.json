@@ -1,0 +1,54 @@
+{
+  "Metadata": {
+    "title": "Gift Exchange Draw",
+    "description": "Draw names for your gift exchange, even when not everyone is around."
+  },
+  "Common": {
+    "appName": "Gift Exchange Draw",
+    "language": "Language",
+    "english": "English",
+    "filipino": "Filipino"
+  },
+  "Home": {
+    "title": "Draw names for your gift exchange — even when not everyone is around",
+    "subtitle": "Invite your group, let everyone add a wishlist, and the draw happens automatically at the time you set. Busy people see their pick whenever they open their link.",
+    "cta": "Organize an event",
+    "howTitle": "How it works",
+    "step1": "Create an event and invite people with their own personal links.",
+    "step2": "Everyone joins with a nickname and adds a wishlist before the deadline.",
+    "step3": "At draw time, everyone is matched at once. Each person sees only their own pick."
+  },
+  "Login": {
+    "title": "Organizer sign in",
+    "description": "We'll email you a sign-in link. No password needed.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "submit": "Send sign-in link",
+    "sending": "Sending…",
+    "sentTitle": "Check your email",
+    "sentBody": "We sent a sign-in link to {email}. It expires in 15 minutes.",
+    "useDifferent": "Use a different email",
+    "errorGeneric": "Something went wrong. Please try again.",
+    "errorRateLimited": "Too many attempts. Please wait a minute and try again.",
+    "invalidEmail": "Enter a valid email address.",
+    "linkExpired": "That sign-in link is invalid or has expired. Request a new one."
+  },
+  "Dashboard": {
+    "title": "Your events",
+    "signedInAs": "Signed in as {email}",
+    "signOut": "Sign out",
+    "emptyTitle": "No events yet",
+    "emptyBody": "Event creation is coming next.",
+    "loading": "Loading your dashboard…"
+  },
+  "Email": {
+    "magicLink": {
+      "subject": "Your sign-in link",
+      "body": "Hi!\n\nClick the link below to sign in to Gift Exchange Draw. It expires in 15 minutes.\n\n{url}\n\nIf you didn't ask for this, you can ignore this email."
+    }
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "back": "Go to home"
+  }
+}
