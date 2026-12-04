@@ -7,9 +7,9 @@ A web app for monito/monita and Christmas gift-exchange draws. The organizer inv
 | Step | Scope | State |
 | --- | --- | --- |
 | 1 | Project setup, database schema, organizer sign-in (email link) | Done |
-| 2 | Event creation, settings, co-organizers | Done (on `feat/02-events`) |
-| 3 | Invites, personal links, QR codes, joining (nickname + PIN) | Next |
-| 4 | Wishlist mode and Surprise mode | Planned |
+| 2 | Event creation, settings, co-organizers | Done (PR #1) |
+| 3 | Invites, personal links, QR codes, joining (nickname + PIN) | Done (on `feat/03-joining`) |
+| 4 | Wishlist mode and Surprise mode | Next |
 | 5 | Draw engine: exclusions, fallback, dropout repair (test-first) | Planned |
 | 6 | Scheduled draw (countdown/first-visit trigger + daily cron) | Planned |
 | 7 | Reveal page (tap to reveal) and anonymous Q&A | Planned |
@@ -56,6 +56,7 @@ src/app/api/auth/        Better Auth endpoints
 src/db/schema/           Drizzle tables (auth.ts = Better Auth, app.ts = domain)
 src/lib/auth/            auth config, Next.js auth instance, session helpers
 src/lib/events/          event rules (pure), time zones, money, and the access-checked service
+src/lib/participants/    invite links, PINs, device sign-in, and the people service
 src/lib/email.ts         email sending (Resend, or console in development)
 src/i18n/                locale routing and request config
 messages/                en.json / fil.json translations
@@ -71,12 +72,23 @@ tests/                   Vitest suites and helpers
 - The owner can add up to 3 co-organizers by email. They're linked when they first sign in with that (verified) email. Co-organizers can edit and publish, but can't delete the event or manage organizers.
 - All event access goes through `src/lib/events/service.ts`, which checks the caller's role in the database. Anyone else gets "not found".
 
+## People and joining (step 3)
+
+- Organizers (owner and co-organizers) add people by name, with an optional email. Each person gets a personal link `/{en|fil}/j/<token>`, which organizers can copy, show as a QR code, or email (published events only).
+- Links are derived from `BETTER_AUTH_SECRET` (HMAC of the person's id and a version number), so they can be shown again at any time; the database stores only a hash. "New link" bumps the version and the old link stops working. **Changing `BETTER_AUTH_SECRET` changes every invite link.**
+- While joining is open, the link asks for a nickname (unique within the event, ignoring case and spacing) and a 4-digit PIN. That device stays signed in through an http-only cookie for 180 days (at most 10 devices per person).
+- On another device the link asks for the PIN. Every 5 wrong tries in a row lock PIN entry, for 15 minutes at first and doubling each time (up to a day).
+- An organizer can reset a person's PIN: all their devices are signed out, and the next person to open their link chooses a new PIN.
+- People can be added and removed until the draw. Invite pages send `Referrer-Policy: no-referrer` and are kept out of search engines.
+
 ## Abuse limits
 
 Set in `src/lib/limits.ts` and counted in the `action_limits` table, so deleting an event doesn't reset them:
 
 - 20 co-organizer invitation emails per organizer per rolling 24 hours (counted per email sent, so re-inviting the same person still counts).
 - 20 upcoming events (drafts plus published events not yet drawn) per owner.
+- 100 people per event, and 100 invitation emails to people per organizer per rolling 24 hours (copying links and QR codes are unlimited).
+- 20 join or PIN submissions per personal link per hour (PIN hashing is deliberately slow, so this stops one link from keeping the server busy; fake links are turned away before any hashing).
 - 5 sign-in links per inbox per hour (`name+tag@` variants and Gmail dot variants count as the same inbox), on top of the per-IP limit Better Auth applies in production.
 
 Old counters are cleared by `pruneExpiredQuotas()`, which the daily cron will call (step 6). Known trade-off: anyone can use up an address's 5 sign-in links for an hour.
@@ -88,4 +100,4 @@ Old counters are cleared by `pruneExpiredQuotas()`, which the daily cron will ca
 - Assignments, exclusions and messages can only link people from the same event.
 - One owner per event, and nicknames are unique within an event.
 - Event names are 1–120 characters and descriptions at most 1,000.
-- Invite tokens, device tokens and PINs are stored only as hashes. Organizer magic-link tokens are hashed too.
+- Invite tokens and device tokens are stored only as SHA-256 hashes; PINs as salted scrypt hashes. Organizer magic-link tokens are hashed too.

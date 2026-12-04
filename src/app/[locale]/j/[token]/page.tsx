@@ -1,0 +1,124 @@
+import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { type ReactNode, Suspense } from "react";
+import { SiteHeader } from "@/components/site-header";
+import { fractionDigits } from "@/lib/events/money";
+import { getPhase } from "@/lib/events/rules";
+import { readDeviceToken } from "@/lib/participants/device-cookie";
+import { isDeviceSignedIn, NICKNAME_MAX, resolveInvite } from "@/lib/participants/service";
+import { DeviceSignOutButton, JoinForm, NewPinForm, PinForm } from "./invite-forms";
+
+// Personal links must not leak to other sites or search engines.
+export const metadata: Metadata = {
+  referrer: "no-referrer",
+  robots: { index: false, follow: false },
+};
+
+type Props = { params: Promise<{ locale: string; token: string }> };
+
+export default function InvitePage({ params }: Props) {
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-4 py-10">
+        {/* The token and the device cookie are request-time data. */}
+        <Suspense fallback={<Loading />}>
+          <Invite params={params} />
+        </Suspense>
+      </main>
+    </>
+  );
+}
+
+function Loading() {
+  const t = useTranslations("EventPage");
+  return <p className="text-muted-foreground">{t("loading")}</p>;
+}
+
+function Notice({ title, children }: { title?: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-2 rounded-xl border p-5">
+      {title && <h2 className="font-semibold">{title}</h2>}
+      <div className="text-sm text-muted-foreground">{children}</div>
+    </section>
+  );
+}
+
+async function Invite({ params }: Props) {
+  const { token } = await params;
+  const [t, format] = await Promise.all([getTranslations("Join"), getFormatter()]);
+  const invite = await resolveInvite(token);
+  if (!invite) {
+    return (
+      <Notice title={t("invalidTitle")}>
+        <p>{t("invalidBody")}</p>
+      </Notice>
+    );
+  }
+
+  const { participant, event } = invite;
+  const now = new Date();
+  const phase = getPhase(event, now);
+  const when = (d: Date) => format.dateTime(d, { dateStyle: "medium", timeStyle: "short", timeZone: event.timezone });
+  const budget = format.number(event.budgetMinor / 10 ** fractionDigits(event.currency), {
+    style: "currency",
+    currency: event.currency,
+  });
+
+  const header = (
+    <header className="flex flex-col gap-2">
+      <h1 className="text-2xl font-semibold break-words">{event.name}</h1>
+      {event.description && <p className="whitespace-pre-line text-muted-foreground">{event.description}</p>}
+      {event.status !== "draft" && (
+        <dl className="grid gap-1 text-sm">
+          <dd>{t("budget", { amount: budget })}</dd>
+          {event.exchangeAt && <dd>{t("exchangeOn", { date: when(event.exchangeAt) })}</dd>}
+        </dl>
+      )}
+    </header>
+  );
+
+  let body: ReactNode;
+  if (event.status === "draft") {
+    body = <Notice>{t("notPublished")}</Notice>;
+  } else if (!participant.joinedAt) {
+    if (phase === "scheduled") {
+      body = <Notice>{t("notOpenYet", { date: when(event.joiningOpensAt) })}</Notice>;
+    } else if (phase === "joining_open") {
+      body = (
+        <>
+          <p className="text-sm text-muted-foreground">{t("joiningUntil", { date: when(event.joiningClosesAt) })}</p>
+          <JoinForm token={token} nicknameMax={NICKNAME_MAX} />
+        </>
+      );
+    } else {
+      body = (
+        <Notice title={t("closedTitle")}>
+          <p>{t("closedBody", { date: when(event.joiningClosesAt) })}</p>
+        </Notice>
+      );
+    }
+  } else if (!participant.pinHash) {
+    body = <NewPinForm token={token} />;
+  } else if (!(await isDeviceSignedIn(participant.id, await readDeviceToken(participant.id), now))) {
+    body = <PinForm token={token} timeZone={event.timezone} />;
+  } else {
+    const drawn = phase === "drawn" || phase === "completed";
+    body = (
+      <section className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 p-5">
+        <h2 className="text-lg font-semibold break-words">{t("homeTitle", { nickname: participant.nickname ?? "" })}</h2>
+        <p className="text-sm">{drawn ? t("drawDone") : t("homeBody", { date: when(event.drawAt) })}</p>
+        <DeviceSignOutButton token={token} />
+      </section>
+    );
+  }
+
+  return (
+    <>
+      {header}
+      {body}
+      <p className="text-xs text-muted-foreground">{t("privacyNote")}</p>
+    </>
+  );
+}
