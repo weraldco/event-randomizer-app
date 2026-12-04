@@ -1,0 +1,1 @@
+ALTER TABLE "events" ADD CONSTRAINT "events_description_length" CHECK ("events"."description" is null or char_length("events"."description") <= 1000);

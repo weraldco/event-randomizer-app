@@ -7,6 +7,8 @@ export type Organizer = {
   id: string;
   email: string;
   name: string;
+  /** True once they've signed in through an emailed link (proves they own the address). */
+  emailVerified: boolean;
 };
 
 /**
@@ -17,7 +19,8 @@ export type Organizer = {
 export async function getOrganizer(): Promise<Organizer | null> {
   const result = await auth.api.getSession({ headers: await headers() });
   if (!result) return null;
-  return { id: result.user.id, email: result.user.email, name: result.user.name };
+  const { id, email, name, emailVerified } = result.user;
+  return { id, email, name, emailVerified };
 }
 
 /** Like getOrganizer, but sends signed-out visitors to the login page. */

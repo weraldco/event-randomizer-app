@@ -69,6 +69,7 @@ export const events = pgTable(
     index().on(t.status, t.drawAt),
     check("events_currency_format", sql`${t.currency} ~ '^[A-Z]{3}$'`),
     check("events_name_length", sql`char_length(${t.name}) between 1 and 120`),
+    check("events_description_length", sql`${t.description} is null or char_length(${t.description}) <= 1000`),
     check("events_budget_non_negative", sql`${t.budgetMinor} >= 0`),
     check("events_joining_window", sql`${t.joiningOpensAt} < ${t.joiningClosesAt}`),
     // Approved rule: at least 1 hour between joining closing and the draw.
@@ -318,6 +319,21 @@ export const messages = pgTable(
       foreignColumns: [participants.eventId, participants.id],
     }).onDelete("cascade"),
   ],
+);
+
+// ---------------------------------------------------------------------------
+// Abuse limits: one fixed-window counter per key (e.g. "invite-email:<userId>").
+// Not tied to events, so deleting an event doesn't reset anyone's limit.
+// ---------------------------------------------------------------------------
+
+export const actionLimits = pgTable(
+  "action_limits",
+  {
+    key: text().primaryKey(),
+    windowStart: timestamp(tz).notNull(),
+    count: integer().notNull(),
+  },
+  (t) => [check("action_limits_count_positive", sql`${t.count} > 0`), index().on(t.windowStart)],
 );
 
 // ---------------------------------------------------------------------------
