@@ -7,7 +7,9 @@
  */
 import { refresh } from "next/cache";
 import { getOrganizer } from "@/lib/auth/session";
+import { drawOnVisit } from "@/lib/draw/scheduler";
 import { addExclusion, removeExclusion } from "@/lib/draw/service";
+import { getEventAccess } from "@/lib/events/service";
 
 export type RuleFormState = {
   status: "idle" | "done" | "error";
@@ -35,5 +37,13 @@ export async function removeRuleAction(eventId: string, ruleId: string): Promise
   const org = await getOrganizer();
   if (!org) return;
   await removeExclusion(org, eventId, ruleId);
+  refresh();
+}
+
+/** First-visit draw trigger: an organizer opening the page after the draw time starts the draw. */
+export async function drawOnVisitAction(eventId: string): Promise<void> {
+  const org = await getOrganizer();
+  if (!org || !(await getEventAccess(org, eventId))) return;
+  await drawOnVisit(eventId);
   refresh();
 }

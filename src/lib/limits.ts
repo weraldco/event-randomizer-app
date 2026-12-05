@@ -18,6 +18,13 @@ export const MAX_PARTICIPANTS_PER_EVENT = 100;
 /** The smallest group that can be drawn (and that a dropout may leave behind). */
 export const MIN_PEOPLE = 3;
 
+/** Events the daily job will draw in one run (the rest wait for the next trigger). */
+export const MAX_DRAWS_PER_SWEEP = 50;
+
+/** Page-visit draw attempts per event per minute (an event that can't be drawn isn't retried on every view). */
+export const DRAW_ATTEMPTS_PER_WINDOW = 1;
+export const DRAW_ATTEMPT_WINDOW_MS = 60 * 1000;
+
 /** "Must not draw each other" rules per event. */
 export const MAX_EXCLUSIONS_PER_EVENT = 50;
 

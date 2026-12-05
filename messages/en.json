@@ -360,5 +360,9 @@
       "notFound": "That person wasn't found. Refresh the page and try again.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "Countdown": {
+    "line": "The draw happens in {days}d {hours}h {minutes}m {seconds}s",
+    "happening": "The draw is happening now. This page updates by itself; if nothing changes in a minute, refresh it."
   }
 }

@@ -16,6 +16,8 @@ import { DISPLAY_NAME_MAX, listInvitees } from "@/lib/participants/service";
 import { env } from "@/env";
 import { EventForm, type LockReason } from "../event-form";
 import { DangerZone, LeaveEventButton, OrganizersPanel, PublishCard } from "./event-controls";
+import { DrawCountdown } from "@/components/draw-countdown";
+import { drawOnVisitAction } from "./draw-actions";
 import { DrawPanel } from "./draw-panel";
 import { PeoplePanel } from "./people-panel";
 
@@ -112,6 +114,10 @@ async function EventDetails({ params }: Props) {
         maxName={DISPLAY_NAME_MAX}
         mode={event.mode}
       />
+
+      {phase === "drawing" && (
+        <DrawCountdown showCountdown={false} drawAt={event.drawAt.toISOString()} onDue={drawOnVisitAction.bind(null, event.id)} />
+      )}
 
       {event.status !== "draft" && (
         <DrawPanel

@@ -360,5 +360,9 @@
       "notFound": "Hindi nahanap ang taong iyon. I-refresh ang page at subukan ulit.",
       "generic": "May nangyaring mali. Subukan ulit."
     }
+  },
+  "Countdown": {
+    "line": "Magaganap ang bunutan sa loob ng {days}d {hours}h {minutes}m {seconds}s",
+    "happening": "Nagaganap na ang bunutan. Kusang mag-a-update ang page na ito; kung walang magbago sa loob ng isang minuto, i-refresh ito."
   }
 }

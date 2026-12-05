@@ -16,6 +16,14 @@ const serverEnvSchema = z.object({
     .optional()
     .transform((v) => (v ? v : undefined)),
   EMAIL_FROM: z.string().min(3),
+  // Secret the daily cron job must send. Optional so the app can build; while it
+  // is unset or shorter than 32 characters the cron endpoint refuses every request.
+  // Length is checked by the cron endpoint, which refuses a short secret
+  // (a wrong value must not stop the whole site from starting).
+  CRON_SECRET: z
+    .string()
+    .optional()
+    .transform((v) => (v ? v : undefined)),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

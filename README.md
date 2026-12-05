@@ -11,7 +11,7 @@ A web app for monito/monita and Christmas gift-exchange draws. The organizer inv
 | 3 | Invites, personal links, QR codes, joining (nickname + PIN) | Done (PR #3) |
 | 4 | Wishlist mode and Surprise mode | Done (PR #4) |
 | 5 | Draw engine: exclusions, fallback, dropout repair (test-first) | Done (on `feat/05-draw`) |
-| 6 | Scheduled draw (countdown/first-visit trigger + daily cron) | Next |
+| 6 | Scheduled draw (countdown/first-visit trigger + daily cron) | Done (`feat/06-scheduling`) |
 | 7 | Reveal page (tap to reveal) and anonymous Q&A | Planned |
 | 8 | Email reminders, exchange day and Santa reveal | Planned |
 | 9 | Filipino/English polish, mobile, empty and error states | Planned |
@@ -131,3 +131,14 @@ Not needed for local development, but required before real people use the app:
 - One owner per event, and nicknames are unique within an event.
 - Event names are 1–120 characters and descriptions at most 1,000.
 - Invite tokens and device tokens are stored only as SHA-256 hashes; PINs as salted scrypt hashes. Organizer magic-link tokens are hashed too.
+
+## Scheduled draw (step 6)
+
+The draw starts by itself at the draw time, through two triggers that both end in `runDraw` (which locks the event, so running it twice is harmless):
+
+- **First visit:** anyone opening their personal link (or the organizer opening the event page) after the draw time starts the draw. The page shows a live countdown before that. An event that can't be drawn (too few people, impossible rules) is retried at most once a minute.
+- **Daily cron:** `/api/cron/daily` (schedule in `vercel.json`, 16:00 UTC) draws every due event, at most 50 per run, and deletes old rate-limit counters.
+
+The cron endpoint needs `Authorization: Bearer <CRON_SECRET>`. Vercel sends this automatically when `CRON_SECRET` is set in the project's environment variables. Without a secret, every request is refused.
+
+**Before launch:** set `CRON_SECRET` (at least 32 characters, e.g. `openssl rand -base64 32`) in Vercel for Production.
