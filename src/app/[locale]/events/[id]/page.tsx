@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Link } from "@/i18n/navigation";
 import { requireOrganizer } from "@/lib/auth/session";
 import { fractionDigits, listCurrencies } from "@/lib/events/money";
+import { getDrawStatus, listExclusions } from "@/lib/draw/service";
 import { getEditStage, getPhase, lockedFields, type SettingsField, toFormValues } from "@/lib/events/rules";
 import { getEventAccess, listOrganizers, MAX_CO_ORGANIZERS } from "@/lib/events/service";
 import { listTimeZones } from "@/lib/events/time";
@@ -15,6 +16,9 @@ import { DISPLAY_NAME_MAX, listInvitees } from "@/lib/participants/service";
 import { env } from "@/env";
 import { EventForm, type LockReason } from "../event-form";
 import { DangerZone, LeaveEventButton, OrganizersPanel, PublishCard } from "./event-controls";
+import { DrawCountdown } from "@/components/draw-countdown";
+import { drawOnVisitAction } from "./draw-actions";
+import { DrawPanel } from "./draw-panel";
 import { PeoplePanel } from "./people-panel";
 
 type Props = { params: Promise<{ locale: string; id: string }> };
@@ -59,12 +63,19 @@ async function EventDetails({ params }: Props) {
   const { event, role } = access;
   const now = new Date();
   const phase = getPhase(event, now);
-  const stage = getEditStage(event, now);
+  const stage = getEditStage(event);
   const locked: Partial<Record<SettingsField, LockReason>> = {};
   for (const f of lockedFields(event, now)) {
     locked[f] = stage === "after_draw" ? "lockedAfterDraw" : f === "joiningOpensAt" ? "lockedAfterOpen" : "lockedAfterPublish";
   }
-  const [organizers, people] = await Promise.all([listOrganizers(org, access), listInvitees(access)]);
+  const [organizers, people, drawStatus, rules] = await Promise.all([
+    listOrganizers(org, access),
+    listInvitees(access),
+    getDrawStatus(access),
+    listExclusions(access),
+  ]);
+  // After the draw, someone can still drop out until the exchange day.
+  const canDropOut = event.status === "drawn" && (!event.exchangeAt || now.getTime() < event.exchangeAt.getTime());
 
   const [t, tForm, format] = await Promise.all([getTranslations("EventPage"), getTranslations("EventForm"), getFormatter()]);
   const when = (d: Date) => format.dateTime(d, { dateStyle: "medium", timeStyle: "short", timeZone: event.timezone });
@@ -98,9 +109,27 @@ async function EventDetails({ params }: Props) {
         people={people}
         baseUrl={env.BETTER_AUTH_URL}
         canChange={stage !== "after_draw"}
+        canDropOut={canDropOut}
         isDraft={event.status === "draft"}
         maxName={DISPLAY_NAME_MAX}
+        mode={event.mode}
       />
+
+      {phase === "drawing" && (
+        <DrawCountdown showCountdown={false} drawAt={event.drawAt.toISOString()} onDue={drawOnVisitAction.bind(null, event.id)} />
+      )}
+
+      {event.status !== "draft" && (
+        <DrawPanel
+          eventId={event.id}
+          status={drawStatus}
+          rules={rules}
+          people={people.map((p) => ({ id: p.id, name: p.displayName }))}
+          canEdit={stage !== "after_draw"}
+          overdue={phase === "drawing"}
+          drawAtLabel={when(event.drawAt)}
+        />
+      )}
 
       <section className="flex flex-col gap-6">
         <h2 className="text-lg font-semibold">{t("settingsTitle")}</h2>

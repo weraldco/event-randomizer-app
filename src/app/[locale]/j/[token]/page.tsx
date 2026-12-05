@@ -2,12 +2,17 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { type ReactNode, Suspense } from "react";
+import { DrawCountdown } from "@/components/draw-countdown";
 import { SiteHeader } from "@/components/site-header";
 import { fractionDigits } from "@/lib/events/money";
 import { getPhase } from "@/lib/events/rules";
 import { readDeviceToken } from "@/lib/participants/device-cookie";
 import { isDeviceSignedIn, NICKNAME_MAX, resolveInvite } from "@/lib/participants/service";
+import { canEditWishes } from "@/lib/participants/wish-rules";
+import { listHints, listWishes } from "@/lib/participants/wishes";
+import { drawOnVisitAction } from "./draw-actions";
 import { DeviceSignOutButton, JoinForm, NewPinForm, PinForm } from "./invite-forms";
+import { HintsEditor, WishlistEditor } from "./wish-editor";
 
 // Personal links must not leak to other sites or search engines.
 export const metadata: Metadata = {
@@ -80,6 +85,7 @@ async function Invite({ params }: Props) {
   );
 
   let body: ReactNode;
+  let homeShown = false;
   if (event.status === "draft") {
     body = <Notice>{t("notPublished")}</Notice>;
   } else if (!participant.joinedAt) {
@@ -104,13 +110,32 @@ async function Invite({ params }: Props) {
   } else if (!(await isDeviceSignedIn(participant.id, await readDeviceToken(participant.id), now))) {
     body = <PinForm token={token} timeZone={event.timezone} />;
   } else {
+    homeShown = true;
     const drawn = phase === "drawn" || phase === "completed";
+    const editable = canEditWishes(event, now);
+    const list =
+      event.mode === "wishlist" ? (
+        <WishlistEditor
+          token={token}
+          items={await listWishes(participant.id)}
+          editable={editable}
+          afterDraw={drawn}
+          currency={event.currency}
+          budgetMinor={event.budgetMinor}
+        />
+      ) : (
+        <HintsEditor token={token} hints={await listHints(participant.id)} editable={editable} afterDraw={drawn} />
+      );
     body = (
-      <section className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 p-5">
-        <h2 className="text-lg font-semibold break-words">{t("homeTitle", { nickname: participant.nickname ?? "" })}</h2>
-        <p className="text-sm">{drawn ? t("drawDone") : t("homeBody", { date: when(event.drawAt) })}</p>
-        <DeviceSignOutButton token={token} />
-      </section>
+      <>
+        <section className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 p-5">
+          <h2 className="text-lg font-semibold break-words">{t("homeTitle", { nickname: participant.nickname ?? "" })}</h2>
+          <p className="text-sm">{drawn ? t("drawDone") : t("homeBody", { date: when(event.drawAt) })}</p>
+          {!drawn && <DrawCountdown drawAt={event.drawAt.toISOString()} onDue={drawOnVisitAction.bind(null, token)} />}
+          <DeviceSignOutButton token={token} />
+        </section>
+        {list}
+      </>
     );
   }
 
@@ -118,6 +143,10 @@ async function Invite({ params }: Props) {
     <>
       {header}
       {body}
+      {/* Anyone opening a link after the draw time starts the draw (the home section shows its own countdown). */}
+      {phase === "drawing" && !homeShown && (
+        <DrawCountdown showCountdown={false} drawAt={event.drawAt.toISOString()} onDue={drawOnVisitAction.bind(null, token)} />
+      )}
       <p className="text-xs text-muted-foreground">{t("privacyNote")}</p>
     </>
   );

@@ -11,7 +11,7 @@ import { and, asc, count, desc, eq, gt, isNull, notInArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { consumeQuota } from "@/db/quota";
-import { events, participantSessions, participants } from "@/db/schema";
+import { events, participantSessions, participants, surpriseHints, wishlistItems } from "@/db/schema";
 import { env } from "@/env";
 import { sendParticipantInviteEmail } from "@/lib/emails/participant-invite";
 import { getEditStage, getPhase } from "@/lib/events/rules";
@@ -23,6 +23,7 @@ import {
   PARTICIPANT_EMAIL_WINDOW_MS,
   PARTICIPANT_EMAILS_PER_DAY,
 } from "@/lib/limits";
+import { cleanLine } from "@/lib/text";
 import { hashPin, hashToken, inviteToken, newDeviceToken, PIN_PATTERN, TOKEN_PATTERN, verifyPin } from "./crypto";
 
 export const DISPLAY_NAME_MAX = 80;
@@ -35,17 +36,7 @@ const MAX_DEVICES_PER_PERSON = 10;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/**
- * Single-line text: control characters and runs of whitespace become one
- * space, and invisible characters (zero-width, bidi overrides, blank fillers)
- * are dropped, so "Santa" and "Santa\u200B" can't pass as different names.
- */
-const cleanText = (value: string) =>
-  value
-    .normalize("NFC")
-    .replace(/[\p{Cf}\u2800\u115F\u1160\u3164\uFFA0]/gu, "")
-    .replace(/[\p{Cc}\s]+/gu, " ")
-    .trim();
+const cleanText = cleanLine;
 
 /** Nicknames that look the same count as the same ("Santa", " santa ", "ＳＡＮＴＡ"). */
 export const nicknameKey = (nickname: string) => cleanText(nickname).normalize("NFKC").toLowerCase();
@@ -78,6 +69,8 @@ export type Invitee = {
   status: InviteeStatus;
   /** The personal link token, so the organizer can copy it or show a QR code. */
   token: string;
+  /** How many wishlist items (or hints, in Surprise mode) they've added. Never the contents. */
+  ideas: number;
 };
 
 /** People in an event the caller already has access to (from getEventAccess). */
@@ -87,6 +80,14 @@ export async function listInvitees(access: EventAccess): Promise<Invitee[]> {
     .from(participants)
     .where(and(eq(participants.eventId, access.event.id), isNull(participants.removedAt)))
     .orderBy(asc(participants.invitedAt), asc(participants.id));
+  const ideas = access.event.mode === "wishlist" ? wishlistItems : surpriseHints;
+  const counts = await db
+    .select({ participantId: ideas.participantId, n: count() })
+    .from(ideas)
+    .innerJoin(participants, eq(participants.id, ideas.participantId))
+    .where(eq(participants.eventId, access.event.id))
+    .groupBy(ideas.participantId);
+  const ideasOf = new Map(counts.map((c) => [c.participantId, c.n]));
   return rows.map((p) => ({
     id: p.id,
     displayName: p.displayName,
@@ -94,11 +95,12 @@ export async function listInvitees(access: EventAccess): Promise<Invitee[]> {
     nickname: p.nickname,
     status: statusOf(p),
     token: inviteToken(p.id, p.inviteTokenVersion),
+    ideas: ideasOf.get(p.id) ?? 0,
   }));
 }
 
 /** People can be added and removed until the draw; after it, dropouts are handled separately. */
-const canChangePeople = (event: EventRow, now: Date) => getEditStage(event, now) !== "after_draw";
+const canChangePeople = (event: EventRow) => getEditStage(event) !== "after_draw";
 
 export type AddInviteeResult =
   | { ok: true; id: string }
@@ -109,7 +111,6 @@ export async function addInvitee(
   org: OrganizerIdentity,
   eventId: string,
   input: { displayName: string; email: string },
-  now = new Date(),
 ): Promise<AddInviteeResult> {
   const displayName = cleanText(input.displayName);
   if (displayName.length === 0 || displayName.length > DISPLAY_NAME_MAX) return { ok: false, error: "invalidName" };
@@ -120,7 +121,7 @@ export async function addInvitee(
   return db.transaction(async (tx): Promise<AddInviteeResult> => {
     const access = await findAccess(tx, org.id, eventId, true);
     if (!access) return notFound;
-    if (!canChangePeople(access.event, now)) return { ok: false, error: "afterDraw" };
+    if (!canChangePeople(access.event)) return { ok: false, error: "afterDraw" };
 
     const active = and(eq(participants.eventId, eventId), isNull(participants.removedAt));
     const [{ people }] = await tx.select({ people: count() }).from(participants).where(active);
@@ -148,7 +149,7 @@ export async function addInvitee(
 }
 
 /** Locks the event (checking access) and the person; null if either isn't found. */
-async function lockInvitee(tx: Tx, org: OrganizerIdentity, eventId: string, participantId: string) {
+export async function lockInvitee(tx: Tx, org: OrganizerIdentity, eventId: string, participantId: string) {
   if (!UUID.test(participantId)) return null;
   const access = await findAccess(tx, org.id, eventId, true);
   if (!access) return null;
@@ -166,12 +167,11 @@ export async function removeInvitee(
   org: OrganizerIdentity,
   eventId: string,
   participantId: string,
-  now = new Date(),
 ): Promise<PeopleResult<"afterDraw">> {
   return db.transaction(async (tx): Promise<PeopleResult<"afterDraw">> => {
     const found = await lockInvitee(tx, org, eventId, participantId);
     if (!found) return notFound;
-    if (!canChangePeople(found.access.event, now)) return { ok: false, error: "afterDraw" };
+    if (!canChangePeople(found.access.event)) return { ok: false, error: "afterDraw" };
     await tx.delete(participants).where(eq(participants.id, participantId));
     return { ok: true };
   });
@@ -324,9 +324,14 @@ async function createDevice(tx: Tx, participantId: string, now: Date): Promise<s
 }
 
 /** True if this device token signs in this person. */
-export async function isDeviceSignedIn(participantId: string, deviceToken: string | undefined, now = new Date()) {
+export async function isDeviceSignedIn(
+  participantId: string,
+  deviceToken: string | undefined,
+  now = new Date(),
+  executor: Tx | typeof db = db,
+) {
   if (!deviceToken || !TOKEN_PATTERN.test(deviceToken) || !UUID.test(participantId)) return false;
-  const rows = await db
+  const rows = await executor
     .select({ id: participantSessions.id })
     .from(participantSessions)
     .where(
@@ -399,6 +404,13 @@ export async function joinEvent(
   const key = nicknameKey(nickname);
   try {
     return await db.transaction(async (tx): Promise<JoinResult> => {
+      // Lock the event first (the same order the draw and dropouts use), so a
+      // join can't commit after the draw has already read who joined.
+      const [owner] = await tx
+        .select({ eventId: participants.eventId })
+        .from(participants)
+        .where(eq(participants.inviteTokenHash, hashToken(token)));
+      if (owner) await tx.select({ id: events.id }).from(events).where(eq(events.id, owner.eventId)).for("update");
       const invite = await lockByToken(tx, token);
       if (!invite) return notFound;
       const { participant, event } = invite;

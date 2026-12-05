@@ -7,12 +7,13 @@
  */
 import { refresh } from "next/cache";
 import { getOrganizer } from "@/lib/auth/session";
+import { dropOut } from "@/lib/draw/service";
 import { addInvitee, emailInvite, newInviteLink, removeInvitee, resetPin } from "@/lib/participants/service";
 
 export type PeopleState = {
   status: "idle" | "done" | "error";
   /** Which action finished, so the panel can show the right message. */
-  kind?: "added" | "emailSent" | "newLinkDone" | "resetPinDone" | "removed";
+  kind?: "added" | "emailSent" | "newLinkDone" | "resetPinDone" | "removed" | "droppedOut";
   error?: string;
   /** The added person's name, for the "added" message. */
   message?: string;
@@ -40,6 +41,7 @@ const INTENTS = {
   newLink: "newLinkDone",
   resetPin: "resetPinDone",
   remove: "removed",
+  dropOut: "droppedOut",
 } as const;
 type Intent = keyof typeof INTENTS;
 
@@ -64,7 +66,9 @@ export async function personAction(
         ? await newInviteLink(org, eventId, participantId)
         : intent === "resetPin"
           ? await resetPin(org, eventId, participantId)
-          : await removeInvitee(org, eventId, participantId);
+          : intent === "dropOut"
+            ? await dropOut(org, eventId, participantId)
+            : await removeInvitee(org, eventId, participantId);
   if (!result.ok) return { status: "error", error: result.error };
   refresh();
   return { status: "done", kind: INTENTS[intent] };
