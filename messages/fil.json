@@ -415,7 +415,12 @@
     "changed": "Nagbago ang reregaluhan mo. May umalis sa palitan, kaya may bago ka nang reregaluhan.",
     "gotIt": "Sige, nakuha ko",
     "signedOut": "Hindi na naka-sign in ang device na ito. I-reload ang page at ilagay ang PIN mo.",
-    "failed": "Hindi maipakita ang nabunot mo. Subukan ulit."
+    "failed": "Hindi maipakita ang nabunot mo. Subukan ulit.",
+    "opening": "Binubuksan ang sobre mo…",
+    "skip": "Laktawan",
+    "openBox": "Buksan ang gift box",
+    "boxHintWishlist": "Nasa loob ng gift box na ito ang wishlist niya.",
+    "boxHintHints": "Nasa loob ng gift box na ito ang mga pahiwatig na iniwan niya para sa iyo."
   },
   "Thread": {
     "giverTitle": "Magtanong sa reregaluhan mo",
@@ -449,7 +454,9 @@
     "hide": "Itago",
     "santaIs": "Ang Santa mo ay si",
     "signedOut": "Hindi na naka-sign in ang device na ito. I-reload ang page at ilagay ang PIN mo.",
-    "failed": "Hindi maipakita ang Santa mo. Pakisubukan ulit."
+    "failed": "Hindi maipakita ang Santa mo. Pakisubukan ulit.",
+    "opening": "Binubuksan ang sobre mo…",
+    "skip": "Laktawan"
   },
   "ErrorPage": {
     "title": "Nagkaproblema",
