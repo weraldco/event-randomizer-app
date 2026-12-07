@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 
 export default async function HomePage() {
   const t = await getTranslations("Home");
+  const common = await getTranslations("Common");
   const steps = [t("step1"), t("step2"), t("step3")];
 
   return (
@@ -14,9 +15,12 @@ export default async function HomePage() {
         <section className="flex flex-col gap-6">
           <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance">{t("title")}</h1>
           <p className="max-w-2xl text-lg text-muted-foreground">{t("subtitle")}</p>
-          <div>
+          <div className="flex flex-wrap gap-3">
             <Link href="/login" className={buttonVariants({ size: "lg" })}>
               {t("cta")}
+            </Link>
+            <Link href="/join" className={buttonVariants({ size: "lg", variant: "outline" })}>
+              {common("joinEvent")}
             </Link>
           </div>
         </section>
