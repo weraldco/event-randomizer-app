@@ -13,7 +13,7 @@ A web app for monito/monita and Christmas gift-exchange draws. The organizer inv
 | 5 | Draw engine: exclusions, fallback, dropout repair (test-first) | Done (on `feat/05-draw`) |
 | 6 | Scheduled draw (countdown/first-visit trigger + daily cron) | Done (`feat/06-scheduling`) |
 | 7 | Reveal page (tap to reveal) and anonymous Q&A | Done (`feat/07-reveal`) |
-| 8 | Email reminders, exchange day and Santa reveal | Planned |
+| 8 | Email reminders, exchange day and Santa reveal | Done (`feat/08-reminders`) |
 | 9 | Filipino/English polish, mobile, empty and error states | Planned |
 
 Open item: **email domain** for Resend is still to follow. Until it's set, emails are printed to the dev server console, and production refuses to send.
@@ -149,3 +149,11 @@ After the draw, a signed-in device on a personal link sees **Tap to reveal**. Th
 
 - **Q&A:** a giver can ask their giftee questions and the giftee can answer; neither sees a name ("your giftee" / "your Santa"). Messages are 1,000 characters at most, 20 per side of a pair per day, and open from the draw until the exchange day.
 - **Dropouts:** if a dropout changes someone's pick, they see a "your giftee changed" note until they tap Got it (`assignments.reassignment_acked_at`, migration `0005`). A changed pick starts a fresh conversation.
+
+## Reminders and Santa reveal (step 8)
+
+- **Reminder emails** go out from the daily cron (after the day's draws): joining closes soon (last 24h, only people who haven't joined), draw done, giftee changed, exchange day (the exchange's calendar day in the event's time zone), Santa reveal, and two organizer notices (draw done, draw couldn't run). Only people with an email get them. No email ever names a giftee or a Santa; it only links to the person's own page.
+- **Once only:** each email claims a key in `notification_log` first. A failed send releases it and is retried next run; an address that keeps failing while others succeed is given up on after 3 tries. At most 80 emails per run (the rest go out the next day); a run stops after 5 failures in a row (provider down or email not configured: nothing is marked, so it all retries later).
+- **Timing:** Vercel Hobby runs the cron once a day (16:00 UTC), so emails arrive that day, not at the exact minute. Morning exchanges in the Americas may miss the exchange-day email (the cron runs after the event time).
+- **Santa reveal:** with reveal on and the reveal time passed, each person gets a "Who was your Santa?" tap-to-reveal on their page (same link + signed-in device rules; the name is fetched on tap, never in the page). The event form warns if the reveal is set before the exchange day.
+- **Before launch:** set a real `RESEND_API_KEY`/domain, or reminders fail in production by design (it never pretends an email was sent).

@@ -67,3 +67,14 @@ export function inboxKey(email: string): string {
   }
   return `${local}@${domain}`;
 }
+
+/** Reminder emails one daily run sends (stays inside a free email plan; the rest go out the next day). */
+export const MAX_EMAILS_PER_SWEEP = 80;
+/** A run gives up after this many failed sends in a row (provider down or email not configured). */
+export const MAX_FAILURES_IN_A_ROW = 5;
+/** "Joining closes soon" goes out in the last day before joining closes. */
+export const JOINING_REMINDER_LEAD_MS = 24 * 60 * 60 * 1000;
+/** Notices about something that just happened (draw done, giftee changed, reveal) are skipped once this old. */
+export const REMINDER_FRESH_MS = 3 * 24 * 60 * 60 * 1000;
+/** After this many failed tries (while other emails do go out), one recipient is skipped for good. */
+export const MAX_SEND_ATTEMPTS = 3;

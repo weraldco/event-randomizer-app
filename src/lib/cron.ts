@@ -7,6 +7,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { db } from "@/db";
 import { pruneExpiredQuotas } from "@/db/quota";
 import { runDueDraws } from "@/lib/draw/scheduler";
+import { runDueReminders } from "@/lib/reminders/service";
 
 export const MIN_CRON_SECRET_LENGTH = 32;
 
@@ -22,7 +23,16 @@ export async function handleDailyCron(request: Request, secret: string | undefin
     return new Response("Unauthorized", { status: 401, headers: { "Cache-Control": "no-store" } });
   }
   const draws = await runDueDraws(now);
+  // Reminders run after the draws, so "draw done" goes out the same day. A mail
+  // problem must not hide the draw results, so it is reported as a count only.
+  let reminders: { sent: number; failed: number; skipped: number } | { error: true };
+  try {
+    reminders = await runDueReminders(now);
+  } catch {
+    console.error("Reminder run failed");
+    reminders = { error: true };
+  }
   const prunedCounters = await pruneExpiredQuotas(db, now);
   // Counts only: nothing about who drew whom or who is in which event.
-  return Response.json({ draws, prunedCounters }, { headers: { "Cache-Control": "no-store" } });
+  return Response.json({ draws, reminders, prunedCounters }, { headers: { "Cache-Control": "no-store" } });
 }
