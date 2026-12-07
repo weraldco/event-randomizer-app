@@ -14,7 +14,7 @@ A web app for monito/monita and Christmas gift-exchange draws. The organizer inv
 | 6 | Scheduled draw (countdown/first-visit trigger + daily cron) | Done (`feat/06-scheduling`) |
 | 7 | Reveal page (tap to reveal) and anonymous Q&A | Done (`feat/07-reveal`) |
 | 8 | Email reminders, exchange day and Santa reveal | Done (`feat/08-reminders`) |
-| 9 | Filipino/English polish, mobile, empty and error states | Planned |
+| 9 | Filipino/English polish, mobile, empty and error states | Done (`feat/09-polish`) |
 
 Open item: **email domain** for Resend is still to follow. Until it's set, emails are printed to the dev server console, and production refuses to send.
 
@@ -157,3 +157,13 @@ After the draw, a signed-in device on a personal link sees **Tap to reveal**. Th
 - **Timing:** Vercel Hobby runs the cron once a day (16:00 UTC), so emails arrive that day, not at the exact minute. Morning exchanges in the Americas may miss the exchange-day email (the cron runs after the event time).
 - **Santa reveal:** with reveal on and the reveal time passed, each person gets a "Who was your Santa?" tap-to-reveal on their page (same link + signed-in device rules; the name is fetched on tap, never in the page). The event form warns if the reveal is set before the exchange day.
 - **Before launch:** set a real `RESEND_API_KEY`/domain, or reminders fail in production by design (it never pretends an email was sent).
+
+## Polish (step 9)
+
+- **Error pages:** a localized "Try again" page for any failure, a quieter one for personal links (no details about the link, person or pick), and a bilingual last-resort page. Errors are never printed to the user.
+- **Completed events:** the daily cron marks a drawn event `completed` one day after its exchange day (events with no exchange day stay open). That closes wishlist edits, messages, dropouts and rule changes.
+- **Rules after the draw:** organizers can remove (never add) "must not draw each other" rules until the exchange day, so a dropout the rules refused isn't a dead end. Existing pairs never change.
+- **Joined emoji** (families, flags) keep their joiner in names and messages; a joiner anywhere else is still stripped.
+- **Touch screens:** buttons and fields are at least 44px tall on touch devices.
+- **Filipino:** one word for the draw ("bunutan") across the app and emails.
+- **Checked in a real browser:** the step 6 countdown and first-visit draw (the countdown ticks and, at zero, the draw runs and the page updates by itself).

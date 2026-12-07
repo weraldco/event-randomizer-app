@@ -131,3 +131,18 @@
     @apply font-sans;
   }
 }
+
+/* Touch screens: buttons and fields are at least 44px tall so they're easy to hit. */
+@media (pointer: coarse) {
+  [data-slot="button"],
+  button[type="submit"],
+  select,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  header a {
+    min-height: 44px;
+  }
+  header a {
+    display: inline-flex;
+    align-items: center;
+  }
+}

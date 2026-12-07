@@ -6,7 +6,7 @@
  * Both end in `runDraw`, which locks the event and records the pairs once, so
  * it doesn't matter how many triggers fire at the same moment.
  */
-import { and, asc, eq, isNull, lte, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { consumeQuota } from "@/db/quota";
 import { events, participants } from "@/db/schema";
@@ -51,6 +51,29 @@ export async function runDueDraws(now = new Date(), limit = MAX_DRAWS_PER_SWEEP)
     }
   }
   return { due: due.length, drawn, couldNotRun };
+}
+
+/** A drawn event is finished this long after its exchange day (so late fixes aren't cut off on the day itself). */
+const COMPLETE_AFTER_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * Marks drawn events whose exchange day is over as completed, which closes
+ * wishlist edits, messages, dropouts and rule changes. Events with no exchange
+ * day stay open. Returns how many were completed.
+ */
+export async function completeFinishedEvents(now = new Date()): Promise<number> {
+  const done = await db
+    .update(events)
+    .set({ status: "completed" })
+    .where(
+      and(
+        eq(events.status, "drawn"),
+        isNotNull(events.exchangeAt),
+        lte(events.exchangeAt, new Date(now.getTime() - COMPLETE_AFTER_MS)),
+      ),
+    )
+    .returning({ id: events.id });
+  return done.length;
 }
 
 export type VisitResult = { ran: false } | { ran: true; result: RunDrawResult };

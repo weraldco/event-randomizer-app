@@ -22,13 +22,15 @@ type Props = {
   people: { id: string; name: string }[];
   /** False once the draw is recorded: rules can no longer change. */
   canEdit: boolean;
+  /** Rules can still be removed (not added) after the draw, until the exchange day. */
+  canRemove: boolean;
   /** The draw time has passed but the event hasn't been drawn. */
   overdue: boolean;
   /** The draw time, already formatted in the event's time zone. */
   drawAtLabel: string;
 };
 
-export function DrawPanel({ eventId, status, rules, people, canEdit, overdue, drawAtLabel }: Props) {
+export function DrawPanel({ eventId, status, rules, people, canEdit, canRemove, overdue, drawAtLabel }: Props) {
   const t = useTranslations("Draw");
 
   return (
@@ -52,6 +54,7 @@ export function DrawPanel({ eventId, status, rules, people, canEdit, overdue, dr
           <div className="flex flex-col gap-1">
             <h3 className="font-medium">{t("rulesTitle")}</h3>
             {canEdit && <p className="text-sm text-muted-foreground">{t("rulesHint")}</p>}
+            {!canEdit && canRemove && <p className="text-sm text-muted-foreground">{t("rulesAfterDrawHint")}</p>}
           </div>
 
           {rules.length === 0 ? (
@@ -60,7 +63,7 @@ export function DrawPanel({ eventId, status, rules, people, canEdit, overdue, dr
             <>
               <ul className="divide-y rounded-xl border">
                 {rules.map((rule) => (
-                  <RuleRow key={rule.id} eventId={eventId} rule={rule} canEdit={canEdit} />
+                  <RuleRow key={rule.id} eventId={eventId} rule={rule} canRemove={canRemove} />
                 ))}
               </ul>
               <p className="text-xs text-muted-foreground">{t("ruleCount", { count: rules.length, max: MAX_EXCLUSIONS_PER_EVENT })}</p>
@@ -80,13 +83,13 @@ export function DrawPanel({ eventId, status, rules, people, canEdit, overdue, dr
   );
 }
 
-function RuleRow({ eventId, rule, canEdit }: { eventId: string; rule: ExclusionRule; canEdit: boolean }) {
+function RuleRow({ eventId, rule, canRemove }: { eventId: string; rule: ExclusionRule; canRemove: boolean }) {
   const t = useTranslations("Draw");
   const remove = useMemo(() => removeRuleAction.bind(null, eventId, rule.id), [eventId, rule.id]);
   return (
     <li className="flex items-center justify-between gap-3 px-4 py-2">
       <span className="min-w-0 break-words text-sm">{t("ruleLabel", { a: rule.aName, b: rule.bName })}</span>
-      {canEdit && (
+      {canRemove && (
         <form action={remove}>
           <Button
             type="submit"
