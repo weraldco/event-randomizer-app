@@ -12,7 +12,7 @@ A web app for monito/monita and Christmas gift-exchange draws. The organizer inv
 | 4 | Wishlist mode and Surprise mode | Done (PR #4) |
 | 5 | Draw engine: exclusions, fallback, dropout repair (test-first) | Done (on `feat/05-draw`) |
 | 6 | Scheduled draw (countdown/first-visit trigger + daily cron) | Done (`feat/06-scheduling`) |
-| 7 | Reveal page (tap to reveal) and anonymous Q&A | Planned |
+| 7 | Reveal page (tap to reveal) and anonymous Q&A | Done (`feat/07-reveal`) |
 | 8 | Email reminders, exchange day and Santa reveal | Planned |
 | 9 | Filipino/English polish, mobile, empty and error states | Planned |
 
@@ -142,3 +142,10 @@ The draw starts by itself at the draw time, through two triggers that both end i
 The cron endpoint needs `Authorization: Bearer <CRON_SECRET>`. Vercel sends this automatically when `CRON_SECRET` is set in the project's environment variables. Without a secret, every request is refused.
 
 **Before launch:** set `CRON_SECRET` (at least 32 characters, e.g. `openssl rand -base64 32`) in Vercel for Production.
+
+## Reveal and anonymous Q&A (step 7)
+
+After the draw, a signed-in device on a personal link sees **Tap to reveal**. The pick (and that person's wishlist or hints) is fetched only when tapped and is never part of the page itself, so a reload hides it again. Organizers have no access to it.
+
+- **Q&A:** a giver can ask their giftee questions and the giftee can answer; neither sees a name ("your giftee" / "your Santa"). Messages are 1,000 characters at most, 20 per side of a pair per day, and open from the draw until the exchange day.
+- **Dropouts:** if a dropout changes someone's pick, they see a "your giftee changed" note until they tap Got it (`assignments.reassignment_acked_at`, migration `0005`). A changed pick starts a fresh conversation.

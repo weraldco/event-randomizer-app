@@ -276,6 +276,8 @@ export const assignments = pgTable(
     createdAt: createdAt(),
     /** Set when a dropout repair changed this giver's receiver. */
     reassignedAt: timestamp(tz),
+    /** Set when the giver dismissed the "your giftee changed" note. */
+    reassignmentAckedAt: timestamp(tz),
   },
   (t) => [
     index().on(t.eventId),

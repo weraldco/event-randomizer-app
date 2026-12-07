@@ -364,5 +364,45 @@
   "Countdown": {
     "line": "The draw happens in {days}d {hours}h {minutes}m {seconds}s",
     "happening": "The draw is happening now. This page updates by itself; if nothing changes in a minute, refresh it."
+  },
+  "Reveal": {
+    "title": "Who you're giving a gift to",
+    "hiddenHint": "Your pick is hidden. Make sure nobody is looking over your shoulder, then tap to reveal.",
+    "tapToReveal": "Tap to reveal",
+    "hide": "Hide",
+    "youGiveTo": "You're giving a gift to",
+    "budget": "Gift budget: {amount}",
+    "wishlistTitle": "Their wishlist",
+    "hintsTitle": "Hints they left for you",
+    "nothingYet": "They haven't added anything yet. Try asking a question below.",
+    "changed": "Your giftee changed. Someone left the exchange, so you now have a new person to give a gift to.",
+    "gotIt": "Got it",
+    "signedOut": "This device isn't signed in any more. Reload the page and enter your PIN.",
+    "failed": "Couldn't show your pick. Please try again."
+  },
+  "Thread": {
+    "giverTitle": "Ask your giftee",
+    "giverHint": "Ask a question without giving yourself away. They won't see who you are.",
+    "receiverTitle": "Your Santa",
+    "receiverHint": "Your Santa can ask you questions here. You won't see who they are.",
+    "empty": "No messages yet.",
+    "you": "You",
+    "themGiftee": "Your giftee",
+    "themSanta": "Your Santa",
+    "askLabel": "Your question",
+    "replyLabel": "Your reply",
+    "send": "Send",
+    "closed": "The exchange day has passed, so no new messages can be sent.",
+    "errors": {
+      "required": "Write a message first.",
+      "tooLong": "That message is too long.",
+      "rateLimited": "You've sent a lot of messages today. Try again tomorrow.",
+      "closed": "Messages are closed.",
+      "notSignedIn": "This device isn't signed in any more. Reload the page and enter your PIN.",
+      "notDrawn": "The draw hasn't happened yet.",
+      "notFound": "Couldn't find this conversation.",
+      "failed": "Couldn't send your message. Please try again.",
+      "full": "This conversation is full, so no more messages can be sent."
+    }
   }
 }

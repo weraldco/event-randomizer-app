@@ -148,7 +148,7 @@ export function WishlistEditor({
   );
 }
 
-function WishView({ item, currency, budgetMinor }: { item: Wish; currency: string; budgetMinor: number }) {
+export function WishView({ item, currency, budgetMinor }: { item: Wish; currency: string; budgetMinor: number }) {
   const t = useTranslations("Wishes");
   const format = useFormatter();
   const money = (minor: number) => format.number(minor / 10 ** fractionDigits(currency), { style: "currency", currency });
