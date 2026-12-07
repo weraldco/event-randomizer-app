@@ -415,7 +415,12 @@
     "changed": "Your giftee changed. Someone left the exchange, so you now have a new person to give a gift to.",
     "gotIt": "Got it",
     "signedOut": "This device isn't signed in any more. Reload the page and enter your PIN.",
-    "failed": "Couldn't show your pick. Please try again."
+    "failed": "Couldn't show your pick. Please try again.",
+    "opening": "Opening your envelope…",
+    "skip": "Skip",
+    "openBox": "Open the gift box",
+    "boxHintWishlist": "Their wishlist is inside this gift box.",
+    "boxHintHints": "The hints they left for you are inside this gift box."
   },
   "Thread": {
     "giverTitle": "Ask your giftee",
@@ -449,7 +454,9 @@
     "hide": "Hide",
     "santaIs": "Your Santa was",
     "signedOut": "This device isn't signed in any more. Reload the page and enter your PIN.",
-    "failed": "Couldn't show your Santa. Please try again."
+    "failed": "Couldn't show your Santa. Please try again.",
+    "opening": "Opening your envelope…",
+    "skip": "Skip"
   },
   "ErrorPage": {
     "title": "Something went wrong",

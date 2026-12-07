@@ -167,3 +167,11 @@ After the draw, a signed-in device on a personal link sees **Tap to reveal**. Th
 - **Touch screens:** buttons and fields are at least 44px tall on touch devices.
 - **Filipino:** one word for the draw ("bunutan") across the app and emails.
 - **Checked in a real browser:** the step 6 countdown and first-visit draw (the countdown ticks and, at zero, the draw runs and the page updates by itself).
+
+## 3D reveal (step 11)
+
+- **Envelope and gift box:** tapping "Tap to reveal" opens a 3D envelope (flap opens, a card slides out with the name); "Who was your Santa?" uses the same envelope. After the name, the wishlist (or hints) sits in a gift box whose lid lifts off when tapped. "Hide" re-seals; replays are shorter.
+- **Built with** three.js through react-three-fiber, with simple shapes made in code (no model files). The 3D code downloads only when someone taps (or points at the button), so the page itself stays light.
+- **Privacy is unchanged:** the 3D canvas is decorative and hidden from screen readers. The name, wishlist and hints are normal text laid over it, fetched only on tap, and never part of the page, the 3D scene or the bundle.
+- **Plain fallback:** people who asked for reduced motion, devices without WebGL, very low-powered devices (2 CPU cores or fewer) and any 3D load failure get the plain reveal (the content just appears).
+- **Later:** a modeled `.glb` envelope or box (Blender) can replace the code-built shapes without changing the animation; Remotion was left out (it renders video, not in-app reveals).
