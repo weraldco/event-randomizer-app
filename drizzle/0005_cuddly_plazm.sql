@@ -1,0 +1,1 @@
+ALTER TABLE "assignments" ADD COLUMN "reassignment_acked_at" timestamp with time zone;

@@ -18,6 +18,14 @@ export const MAX_PARTICIPANTS_PER_EVENT = 100;
 /** The smallest group that can be drawn (and that a dropout may leave behind). */
 export const MIN_PEOPLE = 3;
 
+/** Anonymous Q&A: message length, and messages per side of a pair per day. */
+export const MESSAGE_MAX_LENGTH = 1000;
+export const MESSAGES_PER_WINDOW = 20;
+/** Hard cap on all messages ever stored for one pair, and how many of the newest are shown. */
+export const MAX_MESSAGES_PER_PAIR = 300;
+export const THREAD_SHOWN = 50;
+export const MESSAGE_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 /** Events the daily job will draw in one run (the rest wait for the next trigger). */
 export const MAX_DRAWS_PER_SWEEP = 50;
 

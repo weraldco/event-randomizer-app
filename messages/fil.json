@@ -364,5 +364,45 @@
   "Countdown": {
     "line": "Magaganap ang bunutan sa loob ng {days}d {hours}h {minutes}m {seconds}s",
     "happening": "Nagaganap na ang bunutan. Kusang mag-a-update ang page na ito; kung walang magbago sa loob ng isang minuto, i-refresh ito."
+  },
+  "Reveal": {
+    "title": "Sino ang reregaluhan mo",
+    "hiddenHint": "Nakatago ang nabunot mo. Siguraduhing walang nakatingin sa screen mo, tapos i-tap para makita.",
+    "tapToReveal": "I-tap para makita",
+    "hide": "Itago",
+    "youGiveTo": "Ang reregaluhan mo ay si",
+    "budget": "Budget ng regalo: {amount}",
+    "wishlistTitle": "Wishlist niya",
+    "hintsTitle": "Mga hint na iniwan niya para sa iyo",
+    "nothingYet": "Wala pa siyang nailalagay. Subukang magtanong sa ibaba.",
+    "changed": "Nagbago ang reregaluhan mo. May umalis sa palitan, kaya may bago ka nang reregaluhan.",
+    "gotIt": "Sige, nakuha ko",
+    "signedOut": "Hindi na naka-sign in ang device na ito. I-reload ang page at ilagay ang PIN mo.",
+    "failed": "Hindi maipakita ang nabunot mo. Subukan ulit."
+  },
+  "Thread": {
+    "giverTitle": "Magtanong sa reregaluhan mo",
+    "giverHint": "Magtanong nang hindi nabubuking. Hindi niya makikita kung sino ka.",
+    "receiverTitle": "Ang Santa mo",
+    "receiverHint": "Dito ka puwedeng tanungin ng Santa mo. Hindi mo makikita kung sino siya.",
+    "empty": "Wala pang mensahe.",
+    "you": "Ikaw",
+    "themGiftee": "Ang reregaluhan mo",
+    "themSanta": "Ang Santa mo",
+    "askLabel": "Ang tanong mo",
+    "replyLabel": "Ang sagot mo",
+    "send": "Ipadala",
+    "closed": "Lampas na ang araw ng palitan, kaya hindi na makakapagpadala ng mensahe.",
+    "errors": {
+      "required": "Magsulat muna ng mensahe.",
+      "tooLong": "Masyadong mahaba ang mensahe.",
+      "rateLimited": "Marami ka nang naipadalang mensahe ngayon. Subukan ulit bukas.",
+      "closed": "Sarado na ang mga mensahe.",
+      "notSignedIn": "Hindi na naka-sign in ang device na ito. I-reload ang page at ilagay ang PIN mo.",
+      "notDrawn": "Hindi pa nangyayari ang bunutan.",
+      "notFound": "Hindi makita ang usapang ito.",
+      "failed": "Hindi maipadala ang mensahe. Subukan ulit.",
+      "full": "Puno na ang usapang ito, kaya hindi na makakapagpadala ng mensahe."
+    }
   }
 }

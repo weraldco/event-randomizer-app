@@ -5,9 +5,9 @@
  * organizers included, can read who drew whom through this file: assignments
  * are only ever read here to repair a dropout, and only counts are returned.
  */
-import { and, asc, count, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNotNull, isNull, or } from "drizzle-orm";
 import { db } from "@/db";
-import { assignments, events, exclusions, participantSessions, participants } from "@/db/schema";
+import { assignments, events, exclusions, messages, participantSessions, participants } from "@/db/schema";
 import { getEditStage } from "@/lib/events/rules";
 import { type EventAccess, findAccess, type OrganizerIdentity, type Tx } from "@/lib/events/service";
 import { MAX_EXCLUSIONS_PER_EVENT } from "@/lib/limits";
@@ -248,6 +248,15 @@ export async function dropOut(
     // Delete first and insert after, so the one-giver and one-receiver
     // uniqueness never sees two rows with the same value at once.
     const stale = [participantId, ...changed];
+    // Conversations belong to a pair: when a pair is rewritten or ends, so does its history.
+    await tx
+      .delete(messages)
+      .where(
+        and(
+          eq(messages.eventId, eventId),
+          or(inArray(messages.giverId, stale), eq(messages.receiverId, participantId)),
+        ),
+      );
     await tx.delete(assignments).where(and(eq(assignments.eventId, eventId), inArray(assignments.giverId, stale)));
     await tx
       .delete(assignments)
