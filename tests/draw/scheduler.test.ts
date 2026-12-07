@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { closeDb, db } from "@/db";
 import { actionLimits, assignments } from "@/db/schema";
-import { drawOnVisit, runDueDraws } from "@/lib/draw/scheduler";
+import { completeFinishedEvents, drawOnVisit, runDueDraws } from "@/lib/draw/scheduler";
 import type { RawSettings } from "@/lib/events/rules";
 import { createEvent, getEventAccess, type OrganizerIdentity, publishEvent } from "@/lib/events/service";
 import { addInvitee, joinEvent, listInvitees } from "@/lib/participants/service";
@@ -146,5 +146,31 @@ describe("drawOnVisit (first visit after the draw time)", () => {
     const results = await Promise.all(Array.from({ length: 8 }, () => drawOnVisit(id, DRAW_TIME)));
     expect(await drawnCount(id)).toBe(6);
     expect(results.filter((r) => r.ran && r.result.ok)).toHaveLength(1);
+  });
+});
+
+describe("completeFinishedEvents (daily sweep)", () => {
+  const DAY = 24 * 3600 * 1000;
+  const EXCHANGE = new Date("2026-12-25T09:00:00Z"); // 17:00 in Manila
+
+  it("completes a drawn event the day after the exchange, not before", async () => {
+    const id = await setup(3);
+    await runDueDraws(DRAW_TIME);
+    expect(await completeFinishedEvents(new Date(EXCHANGE.getTime() + DAY - 1000))).toBe(0);
+    expect(await status(id)).toBe("drawn");
+    expect(await completeFinishedEvents(new Date(EXCHANGE.getTime() + DAY))).toBe(1);
+    expect(await status(id)).toBe("completed");
+    expect(await completeFinishedEvents(new Date(EXCHANGE.getTime() + 2 * DAY))).toBe(0);
+  });
+
+  it("leaves events without an exchange day open, and undrawn or draft events alone", async () => {
+    const noExchange = await setup(3, { exchangeAt: "" });
+    const undrawn = await setup(3, LATER);
+    const draft = await setup(0, {}, false);
+    await runDueDraws(DRAW_TIME);
+    await completeFinishedEvents(new Date("2027-06-01T00:00:00Z"));
+    expect(await status(noExchange)).toBe("drawn");
+    expect(await status(undrawn)).toBe("published");
+    expect(await status(draft)).toBe("draft");
   });
 });

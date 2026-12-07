@@ -171,8 +171,8 @@
         "body": "Hi {name},\n\nHindi ka pa sumasali sa “{eventName}”. Magsasara ang pagsali sa {deadline}.\n\nBuksan ang personal mong link para sumali:\n{url}"
       },
       "draw-done": {
-        "subject": "Tapos na ang draw para sa “{eventName}”",
-        "body": "Hi {name},\n\nTapos na ang draw. Buksan ang personal mong link para makita kung sino ang reregaluhan mo. Ikaw lang ang makakakita nito.\n\n{url}"
+        "subject": "Tapos na ang bunutan para sa “{eventName}”",
+        "body": "Hi {name},\n\nTapos na ang bunutan. Buksan ang personal mong link para makita kung sino ang reregaluhan mo. Ikaw lang ang makakakita nito.\n\n{url}"
       },
       "reassigned": {
         "subject": "Nagbago ang reregaluhan mo sa “{eventName}”",
@@ -187,12 +187,12 @@
         "body": "Hi {name},\n\nBukas na ang Santa reveal para sa “{eventName}”. Buksan ang personal mong link at i-tap para malaman kung sino ang nagregalo sa iyo.\n\n{url}"
       },
       "organizer-drawn": {
-        "subject": "Tapos na ang draw para sa “{eventName}”",
-        "body": "Hi,\n\nNa-run na ang draw para sa “{eventName}” at handa na ang napili ng bawat isa. Hindi mo makikita kung sino ang nabunot ng sino, at hindi rin ito makikita ng iba.\n\nI-manage ang event:\n{url}"
+        "subject": "Tapos na ang bunutan para sa “{eventName}”",
+        "body": "Hi,\n\nNaganap na ang bunutan para sa “{eventName}” at handa na ang napili ng bawat isa. Hindi mo makikita kung sino ang nabunot ng sino, at hindi rin ito makikita ng iba.\n\nI-manage ang event:\n{url}"
       },
       "organizer-not-drawn": {
-        "subject": "Hindi na-run ang draw para sa “{eventName}”",
-        "body": "Hi,\n\nLumipas na ang oras ng draw para sa “{eventName}”, pero hindi pa ito nangyayari. Kadalasan, wala pang 3 ang sumali o walang valid na draw dahil sa mga “bawal magbunutan” na patakaran. Magdagdag ng tao, baguhin ang mga patakaran o ilipat ang mga petsa, at susubukan ulit ito.\n\nI-manage ang event:\n{url}"
+        "subject": "Hindi naganap ang bunutan para sa “{eventName}”",
+        "body": "Hi,\n\nLumipas na ang oras ng bunutan para sa “{eventName}”, pero hindi pa ito nangyayari. Kadalasan, wala pang 3 ang sumali o walang valid na bunutan dahil sa mga “hindi dapat magbunutan” na patakaran. Magdagdag ng tao, baguhin ang mga patakaran o ilipat ang mga petsa, at susubukan ulit ito.\n\nI-manage ang event:\n{url}"
       }
     }
   },
@@ -388,11 +388,12 @@
       "samePerson": "Pumili ng dalawang magkaibang tao.",
       "alreadyExists": "Mayroon nang ganyang patakaran.",
       "ruleLimit": "Hanggang {max} patakaran lang ang puwede sa isang event.",
-      "afterDraw": "Hindi na mababago ang mga patakaran pagkatapos ng bunutan.",
+      "afterDraw": "Pagkatapos ng bunutan, puwede na lang magtanggal ng patakaran, at hindi na kapag lampas na ang araw ng palitan.",
       "blocksDraw": "Kapag idinagdag ang patakarang iyan, wala nang valid na bunutan para sa mga tao sa event na ito, kaya hindi ito idinagdag.",
       "notFound": "Hindi nahanap ang taong iyon. I-refresh ang page at subukan ulit.",
       "generic": "May nangyaring mali. Subukan ulit."
-    }
+    },
+    "rulesAfterDrawHint": "Tapos na ang bunutan, kaya puwede na lang magtanggal ng patakaran, hindi na makakapagdagdag. Hindi nito binabago ang napili ng kahit sino; makakatulong lang ito kung may umalis at walang valid na palitan."
   },
   "Countdown": {
     "line": "Magaganap ang bunutan sa loob ng {days}d {hours}h {minutes}m {seconds}s",
@@ -446,5 +447,12 @@
     "santaIs": "Ang Santa mo ay si",
     "signedOut": "Hindi na naka-sign in ang device na ito. I-reload ang page at ilagay ang PIN mo.",
     "failed": "Hindi maipakita ang Santa mo. Pakisubukan ulit."
+  },
+  "ErrorPage": {
+    "title": "Nagkaproblema",
+    "body": "Hindi gumana iyon. Pakisubukan ulit. Kung patuloy itong nangyayari, bumalik ka mamaya.",
+    "inviteBody": "Hindi na-load ang page na ito. Subukan ulit; kung hinihingi ng device mo ang PIN, ilagay ito. Ligtas ang napili mo at ang mga mensahe mo.",
+    "retry": "Subukan ulit",
+    "home": "Pumunta sa home"
   }
 }

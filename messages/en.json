@@ -388,11 +388,12 @@
       "samePerson": "Choose two different people.",
       "alreadyExists": "That rule already exists.",
       "ruleLimit": "An event can have up to {max} rules.",
-      "afterDraw": "Rules can't be changed after the draw.",
+      "afterDraw": "After the draw, rules can only be removed, and not once the exchange day has passed.",
       "blocksDraw": "That rule would leave no valid draw for the people in this event, so it wasn't added.",
       "notFound": "That person wasn't found. Refresh the page and try again.",
       "generic": "Something went wrong. Please try again."
-    }
+    },
+    "rulesAfterDrawHint": "The draw is done, so rules can only be removed now, not added. Removing one doesn't change anyone's pick; it only helps if someone drops out and no valid swap was possible."
   },
   "Countdown": {
     "line": "The draw happens in {days}d {hours}h {minutes}m {seconds}s",
@@ -446,5 +447,12 @@
     "santaIs": "Your Santa was",
     "signedOut": "This device isn't signed in any more. Reload the page and enter your PIN.",
     "failed": "Couldn't show your Santa. Please try again."
+  },
+  "ErrorPage": {
+    "title": "Something went wrong",
+    "body": "That didn't work. Please try again. If it keeps happening, come back in a little while.",
+    "inviteBody": "This page couldn't load. Try again; if your device asks for your PIN, enter it. Your pick and your messages are safe.",
+    "retry": "Try again",
+    "home": "Go to home"
   }
 }

@@ -104,16 +104,29 @@ export async function addExclusion(
   });
 }
 
+/**
+ * Rules can be removed (never added) after the draw, until the exchange day, so
+ * a dropout the rules refused isn't a dead end. Pairs already drawn don't change.
+ */
+export function canRemoveRules(
+  event: { status: string; drawnAt: Date | null; exchangeAt: Date | null },
+  now: Date,
+): boolean {
+  if (getEditStage(event as Parameters<typeof getEditStage>[0]) !== "after_draw") return true;
+  return event.status === "drawn" && (!event.exchangeAt || now.getTime() < event.exchangeAt.getTime());
+}
+
 export async function removeExclusion(
   org: OrganizerIdentity,
   eventId: string,
   exclusionId: string,
+  now = new Date(),
 ): Promise<ExclusionResult> {
   if (!UUID.test(exclusionId)) return notFound;
   return db.transaction(async (tx): Promise<ExclusionResult> => {
     const access = await findAccess(tx, org.id, eventId, true);
     if (!access) return notFound;
-    if (getEditStage(access.event) === "after_draw") return { ok: false, error: "afterDraw" };
+    if (!canRemoveRules(access.event, now)) return { ok: false, error: "afterDraw" };
     const deleted = await tx
       .delete(exclusions)
       .where(and(eq(exclusions.id, exclusionId), eq(exclusions.eventId, eventId)))

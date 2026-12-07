@@ -18,6 +18,7 @@ import { EventForm, type LockReason } from "../event-form";
 import { DangerZone, LeaveEventButton, OrganizersPanel, PublishCard } from "./event-controls";
 import { DrawCountdown } from "@/components/draw-countdown";
 import { drawOnVisitAction } from "./draw-actions";
+import { canRemoveRules } from "@/lib/draw/service";
 import { DrawPanel } from "./draw-panel";
 import { PeoplePanel } from "./people-panel";
 
@@ -126,6 +127,7 @@ async function EventDetails({ params }: Props) {
           rules={rules}
           people={people.map((p) => ({ id: p.id, name: p.displayName }))}
           canEdit={stage !== "after_draw"}
+          canRemove={canRemoveRules(event, now)}
           overdue={phase === "drawing"}
           drawAtLabel={when(event.drawAt)}
         />

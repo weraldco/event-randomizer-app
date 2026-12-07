@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { closeDb, db } from "@/db";
-import { assignments, exclusions, participantSessions, participants } from "@/db/schema";
+import { assignments, events, exclusions, participantSessions, participants } from "@/db/schema";
 import type { Pair } from "@/lib/draw/draw";
 import { addExclusion, dropOut, getDrawStatus, listExclusions, removeExclusion, runDraw } from "@/lib/draw/service";
 import type { RawSettings } from "@/lib/events/rules";
@@ -281,6 +281,47 @@ describe("runDraw", () => {
       ok: false,
       error: "afterDraw",
     });
+  });
+});
+
+describe("removing rules after the draw", () => {
+  it("lets organizers remove a rule (never add one) and leaves the pairs alone", async () => {
+    const { eventId, people } = await setup(5);
+    await addExclusion(owner, eventId, people[0].id, people[1].id);
+    await runDraw(eventId, DRAW_TIME);
+    const before = (await db.select().from(assignments)).map((a) => `${a.giverId}>${a.receiverId}`).sort();
+    const [rule] = await listExclusions((await getEventAccess(owner, eventId))!);
+    expect(await removeExclusion(owner, eventId, rule.id, new Date("2026-12-12T00:00:00Z"))).toEqual({ ok: true });
+    expect(await listExclusions((await getEventAccess(owner, eventId))!)).toHaveLength(0);
+    const after = (await db.select().from(assignments)).map((a) => `${a.giverId}>${a.receiverId}`).sort();
+    expect(after).toEqual(before);
+    expect(await addExclusion(owner, eventId, people[0].id, people[1].id)).toEqual({ ok: false, error: "afterDraw" });
+  });
+
+  it("unblocks a dropout that the rule had refused", async () => {
+    const { eventId, people } = await setup(4);
+    await runDraw(eventId, DRAW_TIME);
+    const rows = await db.select().from(assignments);
+    // Forbid the only repair for the first person's giver, directly, as an organizer did before the draw.
+    const leaver = people.find((p) => p.id === rows[0].receiverId)!;
+    const giver = rows[0].giverId;
+    const next = rows.find((r) => r.giverId === leaver.id)!.receiverId;
+    const [a, b] = [giver, next].sort(); // rules are stored with the smaller id first
+    await db.insert(exclusions).values({ eventId, participantAId: a, participantBId: b });
+    const refused = await dropOut(owner, eventId, leaver.id, new Date("2026-12-12T00:00:00Z"));
+    expect(refused.ok).toBe(false);
+    const [rule] = await listExclusions((await getEventAccess(owner, eventId))!);
+    await removeExclusion(owner, eventId, rule.id, new Date("2026-12-12T00:00:00Z"));
+    expect(await dropOut(owner, eventId, leaver.id, new Date("2026-12-12T00:01:00Z"))).toMatchObject({ ok: true });
+  });
+
+  it("is refused once the event is completed", async () => {
+    const { eventId, people } = await setup(5);
+    await addExclusion(owner, eventId, people[0].id, people[1].id);
+    await runDraw(eventId, DRAW_TIME);
+    await db.update(events).set({ status: "completed" }).where(eq(events.id, eventId));
+    const [rule] = await listExclusions((await getEventAccess(owner, eventId))!);
+    expect(await removeExclusion(owner, eventId, rule.id)).toEqual({ ok: false, error: "afterDraw" });
   });
 });
 
