@@ -7,7 +7,10 @@
     "appName": "Gift Exchange Draw",
     "language": "Language",
     "english": "English",
-    "filipino": "Filipino"
+    "filipino": "Filipino",
+    "createEvent": "Create an event",
+    "joinEvent": "Join an event",
+    "mainNav": "Main"
   },
   "Home": {
     "title": "Draw names for your gift exchange — even when not everyone is around",
@@ -454,5 +457,14 @@
     "inviteBody": "This page couldn't load. Try again; if your device asks for your PIN, enter it. Your pick and your messages are safe.",
     "retry": "Try again",
     "home": "Go to home"
+  },
+  "JoinPage": {
+    "title": "Join an event",
+    "body": "Everyone joins with their own personal link from the organizer. Paste it here (the whole link or just its code) to open your page.",
+    "label": "Your personal link",
+    "placeholder": "Paste your link here",
+    "go": "Open my page",
+    "invalid": "That doesn't look like a personal link. Paste the whole link you were sent.",
+    "noLink": "Don't have a link? Ask your organizer to send you one."
   }
 }

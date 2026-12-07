@@ -1,23 +1,25 @@
 import { useTranslations } from "next-intl";
-import { type ReactNode, Suspense } from "react";
+import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
-import { LanguageSwitcher } from "./language-switcher";
+import { buttonVariants } from "./ui/button";
 
 export function SiteHeader({ children }: { children?: ReactNode }) {
   const t = useTranslations("Common");
   return (
     <header className="border-b">
-      <div className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4 px-4 py-3">
+      <div className="mx-auto flex w-full max-w-4xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
         <Link href="/" className="font-semibold tracking-tight">
           {t("appName")}
         </Link>
-        <div className="flex items-center gap-3">
+        <nav aria-label={t("mainNav")} className="flex flex-wrap items-center gap-2">
+          <Link href="/events/new" className={buttonVariants({ size: "sm" })}>
+            {t("createEvent")}
+          </Link>
+          <Link href="/join" className={buttonVariants({ size: "sm", variant: "outline" })}>
+            {t("joinEvent")}
+          </Link>
           {children}
-          {/* Reads the current URL, which on dynamic routes (/events/[id]) is only known at request time. */}
-          <Suspense fallback={<div aria-hidden className="h-[30px] w-20" />}>
-            <LanguageSwitcher />
-          </Suspense>
-        </div>
+        </nav>
       </div>
     </header>
   );

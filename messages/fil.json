@@ -7,7 +7,10 @@
     "appName": "Gift Exchange Draw",
     "language": "Wika",
     "english": "English",
-    "filipino": "Filipino"
+    "filipino": "Filipino",
+    "createEvent": "Gumawa ng event",
+    "joinEvent": "Sumali sa event",
+    "mainNav": "Pangunahin"
   },
   "Home": {
     "title": "Bunutan para sa exchange gift — kahit hindi kumpleto ang lahat",
@@ -454,5 +457,14 @@
     "inviteBody": "Hindi na-load ang page na ito. Subukan ulit; kung hinihingi ng device mo ang PIN, ilagay ito. Ligtas ang napili mo at ang mga mensahe mo.",
     "retry": "Subukan ulit",
     "home": "Pumunta sa home"
+  },
+  "JoinPage": {
+    "title": "Sumali sa event",
+    "body": "Sumasali ang bawat isa gamit ang sarili nilang personal na link mula sa organizer. I-paste ito dito (ang buong link o ang code lang) para mabuksan ang page mo.",
+    "label": "Ang personal mong link",
+    "placeholder": "I-paste dito ang link mo",
+    "go": "Buksan ang page ko",
+    "invalid": "Mukhang hindi iyan personal na link. I-paste ang buong link na ipinadala sa iyo.",
+    "noLink": "Wala kang link? Hingin ito sa organizer mo."
   }
 }
