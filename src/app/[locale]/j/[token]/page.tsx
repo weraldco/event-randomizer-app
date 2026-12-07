@@ -10,10 +10,11 @@ import { readDeviceToken } from "@/lib/participants/device-cookie";
 import { isDeviceSignedIn, NICKNAME_MAX, resolveInvite } from "@/lib/participants/service";
 import { canEditWishes } from "@/lib/participants/wish-rules";
 import { listHints, listWishes } from "@/lib/participants/wishes";
-import { getThread } from "@/lib/reveal/service";
+import { getThread, isSantaRevealed } from "@/lib/reveal/service";
 import { drawOnVisitAction } from "./draw-actions";
 import { DeviceSignOutButton, JoinForm, NewPinForm, PinForm } from "./invite-forms";
 import { RevealPanel } from "./reveal-panel";
+import { SantaPanel } from "./santa-panel";
 import { type ThreadItem, ThreadPanel } from "./thread-panel";
 import { HintsEditor, WishlistEditor } from "./wish-editor";
 
@@ -142,6 +143,7 @@ async function Invite({ params }: Props) {
       afterDraw = (
         <>
           <RevealPanel token={token} currency={event.currency} budgetMinor={event.budgetMinor} budgetLabel={budget} />
+          {isSantaRevealed(event, now) && <SantaPanel token={token} />}
           {asGiver.ok && (
             <ThreadPanel token={token} role="giver" items={items(asGiver)} canSend={asGiver.canSend} timeZone={event.timezone} />
           )}

@@ -8,6 +8,7 @@
  * "your Santa"), and organizers have no access here at all.
  */
 import { and, count, desc, eq, isNotNull, isNull } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "@/db";
 import { consumeQuota } from "@/db/quota";
 import { assignments, events, messages, participants } from "@/db/schema";
@@ -22,7 +23,7 @@ import { type Invite, isDeviceSignedIn, resolveInvite } from "@/lib/participants
 import { type DeviceLookup, type Hint, listHints, listWishes, type Wish } from "@/lib/participants/wishes";
 import { cleanLine } from "@/lib/text";
 
-export type RevealError = "notSignedIn" | "notDrawn" | "closed" | "notFound" | "required" | "tooLong" | "rateLimited" | "full";
+export type RevealError = "notSignedIn" | "notDrawn" | "closed" | "notFound" | "required" | "tooLong" | "rateLimited" | "full" | "notRevealed";
 type Fail = { ok: false; error: RevealError };
 const fail = (error: RevealError): Fail => ({ ok: false, error });
 
@@ -33,6 +34,14 @@ export type Role = "giver" | "receiver";
 export function canMessage(event: { status: string; drawnAt: Date | null; exchangeAt: Date | null }, now: Date): boolean {
   if (!event.drawnAt || event.status === "completed") return false;
   return !event.exchangeAt || now.getTime() < event.exchangeAt.getTime();
+}
+
+/** The Santa reveal is open when it is on for the event, its time has passed and the draw happened. */
+export function isSantaRevealed(
+  event: { revealEnabled: boolean; revealAt: Date | null; drawnAt: Date | null },
+  now: Date,
+): boolean {
+  return event.revealEnabled && event.revealAt !== null && event.drawnAt !== null && now.getTime() >= event.revealAt.getTime();
 }
 
 /** The caller, once the link, the device and the draw all check out. */
@@ -79,6 +88,25 @@ export async function getMyPick(token: string, deviceFor: DeviceLookup, now = ne
     wishes: wishlist ? await listWishes(row.receiverId) : [],
     hints: wishlist ? [] : await listHints(row.receiverId),
   };
+}
+
+/** Who is giving the caller a gift. Only after the event's reveal time, and only to the giftee themselves. */
+export async function getMySanta(
+  token: string,
+  deviceFor: DeviceLookup,
+  now = new Date(),
+): Promise<{ ok: true; santa: { name: string } } | Fail> {
+  const me = await signedInAfterDraw(token, deviceFor, now);
+  if (isFail(me)) return me;
+  if (!isSantaRevealed(me.event, now)) return fail("notRevealed");
+  const giver = alias(participants, "giver");
+  const [row] = await db
+    .select({ name: giver.displayName })
+    .from(assignments)
+    .innerJoin(giver, and(eq(giver.id, assignments.giverId), isNull(giver.removedAt)))
+    .where(and(eq(assignments.receiverId, me.participant.id), eq(assignments.eventId, me.event.id)));
+  if (!row) return fail("notFound");
+  return { ok: true, santa: { name: row.name } };
 }
 
 /** Dismisses the "your giftee changed" note. */

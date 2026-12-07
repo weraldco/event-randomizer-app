@@ -108,7 +108,8 @@
       "revealBeforeDraw": "The reveal must be on or after the draw.",
       "locked": "This can't be changed at this stage."
     },
-    "eventLimit": "You can have up to {max} upcoming events. Delete one you don't need, or wait until one has been drawn."
+    "eventLimit": "You can have up to {max} upcoming events. Delete one you don't need, or wait until one has been drawn.",
+    "revealBeforeExchange": "Heads up: this reveal time is before the exchange, so people would find out their Santa before giving the gift."
   },
   "EventPage": {
     "back": "All events",
@@ -161,6 +162,38 @@
     "participantInvite": {
       "subject": "You're invited to {eventName}",
       "body": "Hi {name},\n\nYou're invited to the gift exchange \"{eventName}\".\n\nOpen your personal link to join (before {deadline}):\n{url}\n\nThis link is just for you, so please don't share it.\n"
+    },
+    "reminders": {
+      "footer": "You got this email because the organizer of “{eventName}” added your address. This email never says who is giving to whom.",
+      "organizerFooter": "You got this email because you organize this event on Gift Exchange Draw.",
+      "joining-closing": {
+        "subject": "Joining “{eventName}” closes soon",
+        "body": "Hi {name},\n\nYou haven't joined “{eventName}” yet. Joining closes on {deadline}.\n\nOpen your personal link to join:\n{url}"
+      },
+      "draw-done": {
+        "subject": "The draw for “{eventName}” is done",
+        "body": "Hi {name},\n\nThe draw is done. Open your personal link to see who you're giving a gift to. Only you can see it.\n\n{url}"
+      },
+      "reassigned": {
+        "subject": "Your giftee changed in “{eventName}”",
+        "body": "Hi {name},\n\nSomeone left “{eventName}”, so you have a new person to give a gift to. Open your personal link to see who.\n\n{url}"
+      },
+      "exchange-day": {
+        "subject": "Today is the gift exchange for “{eventName}”",
+        "body": "Hi {name},\n\nThe gift exchange for “{eventName}” is today. Don't forget your gift! Your personal link has your pick and their wishlist.\n\n{url}"
+      },
+      "santa-reveal": {
+        "subject": "Find out who your Santa was in “{eventName}”",
+        "body": "Hi {name},\n\nThe Santa reveal for “{eventName}” is open. Open your personal link and tap to find out who gave you a gift.\n\n{url}"
+      },
+      "organizer-drawn": {
+        "subject": "The draw for “{eventName}” is done",
+        "body": "Hi,\n\nThe draw for “{eventName}” has run and everyone's pick is ready. You can't see who drew whom, and neither can anyone else.\n\nManage the event:\n{url}"
+      },
+      "organizer-not-drawn": {
+        "subject": "The draw for “{eventName}” couldn't run",
+        "body": "Hi,\n\nThe draw time for “{eventName}” has passed, but the draw hasn't happened. Usually this means fewer than 3 people joined, or the “must not draw each other” rules leave no valid draw. Add people, change the rules or move the dates, and it will try again.\n\nManage the event:\n{url}"
+      }
     }
   },
   "NotFound": {
@@ -404,5 +437,14 @@
       "failed": "Couldn't send your message. Please try again.",
       "full": "This conversation is full, so no more messages can be sent."
     }
+  },
+  "Santa": {
+    "title": "Who was your Santa?",
+    "hiddenHint": "The reveal is open. Tap to find out who gave you a gift.",
+    "tapToReveal": "Reveal my Santa",
+    "hide": "Hide",
+    "santaIs": "Your Santa was",
+    "signedOut": "This device isn't signed in any more. Reload the page and enter your PIN.",
+    "failed": "Couldn't show your Santa. Please try again."
   }
 }

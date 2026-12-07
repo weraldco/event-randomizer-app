@@ -10,7 +10,7 @@
 import { refresh } from "next/cache";
 import { readDeviceToken } from "@/lib/participants/device-cookie";
 import type { Hint, Wish } from "@/lib/participants/wishes";
-import { acknowledgeChange, getMyPick, type Role, sendMessage } from "@/lib/reveal/service";
+import { acknowledgeChange, getMyPick, getMySanta, type Role, sendMessage } from "@/lib/reveal/service";
 
 export type RevealState =
   | { status: "ok"; name: string; changed: boolean; wishes: Wish[]; hints: Hint[] }
@@ -44,4 +44,13 @@ export async function sendMessageAction(
   if (!result.ok) return { status: "error", error: result.error, text };
   refresh();
   return { status: "sent" };
+}
+
+export type SantaState = { status: "ok"; name: string } | { status: "error"; error: string };
+
+/** The giver's name, for the person they gave to, once the reveal is open. Never part of the page itself. */
+export async function revealSantaAction(token: string): Promise<SantaState> {
+  const r = await getMySanta(token, readDeviceToken);
+  if (!r.ok) return { status: "error", error: r.error };
+  return { status: "ok", name: r.santa.name };
 }

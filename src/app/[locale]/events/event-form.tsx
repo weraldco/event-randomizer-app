@@ -38,6 +38,10 @@ export function EventForm({ eventId, initial, locked = {}, timeZones, currencies
   const values: FormValues = { ...initial, ...state.values };
   const errors = state.fieldErrors ?? {};
   const [revealOn, setRevealOn] = useState(initial.revealEnabled === "on");
+  // Times as typed (YYYY-MM-DDTHH:mm sorts as text), to warn about a reveal that comes first.
+  const [exchangeTyped, setExchangeTyped] = useState(values.exchangeAt ?? "");
+  const [revealTyped, setRevealTyped] = useState(values.revealAt ?? "");
+  const revealFirst = revealOn && exchangeTyped !== "" && revealTyped !== "" && revealTyped < exchangeTyped;
 
   const fieldProps = (name: SettingsField) => ({
     id: name,
@@ -137,12 +141,26 @@ export function EventForm({ eventId, initial, locked = {}, timeZones, currencies
       </Section>
 
       <Section title={t("extras")}>
-        {field("exchangeAt", t("exchangeAt"), <Input type="datetime-local" {...fieldProps("exchangeAt")} />)}
+        {field(
+          "exchangeAt",
+          t("exchangeAt"),
+          <Input type="datetime-local" {...fieldProps("exchangeAt")} onChange={(e) => setExchangeTyped(e.target.value)} />,
+        )}
         <div className="flex items-center gap-2">
           <Checkbox id="revealEnabled" name="revealEnabled" value="on" checked={revealOn} onCheckedChange={setRevealOn} />
           <Label htmlFor="revealEnabled">{t("revealEnabled")}</Label>
         </div>
-        {revealOn && field("revealAt", t("revealAt"), <Input type="datetime-local" {...fieldProps("revealAt")} />)}
+        {revealOn &&
+          field(
+            "revealAt",
+            t("revealAt"),
+            <Input type="datetime-local" {...fieldProps("revealAt")} onChange={(e) => setRevealTyped(e.target.value)} />,
+          )}
+        {revealFirst && (
+          <p role="status" className="text-sm text-amber-700 dark:text-amber-400">
+            {t("revealBeforeExchange")}
+          </p>
+        )}
       </Section>
 
       <div className="flex flex-col gap-3">

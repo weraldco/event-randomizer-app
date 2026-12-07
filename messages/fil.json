@@ -108,7 +108,8 @@
       "revealBeforeDraw": "Dapat sa oras o pagkatapos ng bunutan ang reveal.",
       "locked": "Hindi na ito mababago sa yugtong ito."
     },
-    "eventLimit": "Hanggang {max} paparating na event lang ang puwede. Mag-delete ng hindi na kailangan, o hintaying matapos ang bunutan ng isa."
+    "eventLimit": "Hanggang {max} paparating na event lang ang puwede. Mag-delete ng hindi na kailangan, o hintaying matapos ang bunutan ng isa.",
+    "revealBeforeExchange": "Paalala: mas maaga ang reveal kaysa sa palitan ng regalo, kaya malalaman ng mga tao kung sino ang Santa nila bago pa ibigay ang regalo."
   },
   "EventPage": {
     "back": "Lahat ng event",
@@ -161,6 +162,38 @@
     "participantInvite": {
       "subject": "Imbitado ka sa {eventName}",
       "body": "Hi {name},\n\nImbitado ka sa gift exchange na \"{eventName}\".\n\nBuksan ang personal mong link para sumali (hanggang {deadline}):\n{url}\n\nPara sa iyo lang ang link na ito, kaya pakiusap huwag itong ibahagi.\n"
+    },
+    "reminders": {
+      "footer": "Natanggap mo ang email na ito dahil idinagdag ng organizer ng “{eventName}” ang address mo. Hindi sinasabi ng email na ito kung sino ang magreregalo kanino.",
+      "organizerFooter": "Natanggap mo ang email na ito dahil organizer ka ng event na ito sa Gift Exchange Draw.",
+      "joining-closing": {
+        "subject": "Malapit nang magsara ang pagsali sa “{eventName}”",
+        "body": "Hi {name},\n\nHindi ka pa sumasali sa “{eventName}”. Magsasara ang pagsali sa {deadline}.\n\nBuksan ang personal mong link para sumali:\n{url}"
+      },
+      "draw-done": {
+        "subject": "Tapos na ang draw para sa “{eventName}”",
+        "body": "Hi {name},\n\nTapos na ang draw. Buksan ang personal mong link para makita kung sino ang reregaluhan mo. Ikaw lang ang makakakita nito.\n\n{url}"
+      },
+      "reassigned": {
+        "subject": "Nagbago ang reregaluhan mo sa “{eventName}”",
+        "body": "Hi {name},\n\nMay umalis sa “{eventName}”, kaya may bago ka nang reregaluhan. Buksan ang personal mong link para makita kung sino.\n\n{url}"
+      },
+      "exchange-day": {
+        "subject": "Ngayon ang palitan ng regalo para sa “{eventName}”",
+        "body": "Hi {name},\n\nNgayon ang palitan ng regalo para sa “{eventName}”. Huwag kalimutan ang regalo mo! Nasa personal mong link ang napili mo at ang wishlist niya.\n\n{url}"
+      },
+      "santa-reveal": {
+        "subject": "Alamin kung sino ang Santa mo sa “{eventName}”",
+        "body": "Hi {name},\n\nBukas na ang Santa reveal para sa “{eventName}”. Buksan ang personal mong link at i-tap para malaman kung sino ang nagregalo sa iyo.\n\n{url}"
+      },
+      "organizer-drawn": {
+        "subject": "Tapos na ang draw para sa “{eventName}”",
+        "body": "Hi,\n\nNa-run na ang draw para sa “{eventName}” at handa na ang napili ng bawat isa. Hindi mo makikita kung sino ang nabunot ng sino, at hindi rin ito makikita ng iba.\n\nI-manage ang event:\n{url}"
+      },
+      "organizer-not-drawn": {
+        "subject": "Hindi na-run ang draw para sa “{eventName}”",
+        "body": "Hi,\n\nLumipas na ang oras ng draw para sa “{eventName}”, pero hindi pa ito nangyayari. Kadalasan, wala pang 3 ang sumali o walang valid na draw dahil sa mga “bawal magbunutan” na patakaran. Magdagdag ng tao, baguhin ang mga patakaran o ilipat ang mga petsa, at susubukan ulit ito.\n\nI-manage ang event:\n{url}"
+      }
     }
   },
   "NotFound": {
@@ -404,5 +437,14 @@
       "failed": "Hindi maipadala ang mensahe. Subukan ulit.",
       "full": "Puno na ang usapang ito, kaya hindi na makakapagpadala ng mensahe."
     }
+  },
+  "Santa": {
+    "title": "Sino ang Santa mo?",
+    "hiddenHint": "Bukas na ang reveal. I-tap para malaman kung sino ang nagregalo sa iyo.",
+    "tapToReveal": "Ipakita ang Santa ko",
+    "hide": "Itago",
+    "santaIs": "Ang Santa mo ay si",
+    "signedOut": "Hindi na naka-sign in ang device na ito. I-reload ang page at ilagay ang PIN mo.",
+    "failed": "Hindi maipakita ang Santa mo. Pakisubukan ulit."
   }
 }
